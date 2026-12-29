@@ -10,6 +10,12 @@ def known(path):
     if path.exists(): names |= {s["program"] for s in json.loads(path.read_text(encoding="utf-8"))["sessions"] if s["program"]}
     return {key(n): n for n in names}
 
+def coach(text):
+    """'Ann ., AIan .' → 'Ann, Alan'. 인식기는 I와 l을 헷갈리므로 이름의 첫 글자는 I, 나머지는 l로 본다."""
+    text = re.sub(r"\s+\.\s*,?\s*(?=[A-Z])", ", ", text)  # 성이 비면 'Ann ., Bob .'처럼 나온다
+    names = [re.sub(r"(?<=[a-z]{2})\.$", "", n) for n in (re.sub(r"(?<=[a-z])I", "l", re.sub(r"^l(?=[a-z])", "I", n.strip().removesuffix(" .").strip(" ,"))) for n in text.split(","))]
+    return ", ".join(n for n in names if n and not n.startswith("Default"))
+
 def frames(video, out):
     import cv2
     cap, last, n, i = cv2.VideoCapture(str(video)), None, 0, 0
@@ -35,10 +41,15 @@ def parse(lines, names):
                 continue
             head = x["t"].split(" ")[0]; m = re.match(r"^(\d{1,2})(\d{2})([ap])m$", re.sub(r"[^0-9apm]", "", re.sub("[oO]", "0", head)))
             if not m or x["x"] > 150: continue
-            near = [y for y in ls if 250 < y["x"] < 660 and -20 < y["y"] - x["y"] < 175]; title = " ".join([x["t"][len(head):].strip()] + [y["t"] for y in near if y["y"] - x["y"] < 30]).strip()
+            near = [y for y in ls if 250 < y["x"] < 660 and -20 < y["y"] - x["y"] < 240]; title = " ".join([x["t"][len(head):].strip()] + [y["t"] for y in near if y["y"] - x["y"] < 30]).strip()
             if not title: skipped.append((f, x["t"])); continue
             hour = int(m[1]) % 12 + (12 if m[3] == "p" else 0); base = title.split("(")[0].strip(); k = key(base); k = k if k in names else next(iter(difflib.get_close_matches(k, names, 1, 0.8)), k); dur = next((y["t"] for y in ls if y["x"] < 120 and 40 < y["y"] - x["y"] < 75), "")
-            row = {"date": date, "time": f"{hour:02d}:{m[2]}", "program": names.get(k, base), "known": k in names, "photo": "포토" in "".join(y["t"] for y in near), "duration": dur, "file": f}
+            # 제목 줄(괄호가 닫힐 때까지) 다음의 영문 줄이 코치다
+            body = [y["t"] for y in near if y["y"] - x["y"] >= 30]; paren = title[title.index("("):] if "(" in title else ""
+            while body and ((paren and ")" not in paren) or (not paren and body[0].startswith("("))): paren += (" " if paren else "") + body.pop(0)
+            who = next((b for b in body if re.match(r"^[A-Za-z][A-Za-z.]* ?[A-Za-z]*\s*[.,]", b)), "")
+            memo = re.sub(r"포토\s*클래스", "포토클래스", paren.strip("()@ ")) if "포토" in paren else ""
+            row = {"coach": coach(who), "memo": memo, "date": date, "time": f"{hour:02d}:{m[2]}", "program": names.get(k, base), "known": k in names, "duration": dur, "file": f}
             if date: rows.setdefault((*date, row["time"]), row)
             else: loose.append(row)
     return [rows[k] for k in sorted(rows)], loose, skipped
@@ -51,5 +62,5 @@ if __name__ == "__main__":
         subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(root / "tools/ocr.ps1"), "-Dir", str(src.resolve()), "-Filter", pat, "-Out", str(tmp / "ocr.json")], check=True)
         rows, loose, skipped = parse(json.loads((tmp / "ocr.json").read_text(encoding="utf-8")), known(root / "private/seed.json"))
     out.write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
-    for r in rows: print(f"{r['date'][0]:02d}-{r['date'][1]:02d} {r['time']} {r['program']}{' [포토]' if r['photo'] else ''}{'' if r['known'] else ' ★처음 보는 이름'}")
+    for r in rows: print(f"{r['date'][0]:02d}-{r['date'][1]:02d} {r['time']} {r['program']}{' | ' + r['coach'] if r['coach'] else ''}{' | ' + r['memo'] if r['memo'] else ''}{'' if r['known'] else ' ★처음 보는 이름'}")
     print(len(rows), "건 / 날짜를 못 읽음", [(r["time"], r["program"]) for r in loose if not any(r["time"] == q["time"] and r["program"] == q["program"] for q in rows)], "/ 이름을 못 읽음", len(skipped))

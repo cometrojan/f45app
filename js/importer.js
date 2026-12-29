@@ -1,6 +1,6 @@
 // 엑셀에서 복사한 표나 CSV를 출석 기록으로 바꾼다.
 import { isDate, isTime, plannedType } from './model.js';
-const HEAD = { date: ['date', '날짜', '일자'], time: ['time', '시간'], program: ['program', '프로그램', 'class', '수업', 'event_name'], type: ['type', '유형', '종류'], note: ['comments', 'comment', 'note', '메모', '비고'] };
+const HEAD = { date: ['date', '날짜', '일자'], time: ['time', '시간'], program: ['program', '프로그램', 'class', '수업', 'event_name'], type: ['type', '유형', '종류'], coach: ['coach', 'coaches', 'trainer', '코치', '강사'], note: ['comments', 'comment', 'note', '메모', '비고'] };
 const TYPE = { 근력: 'strength', 저항성: 'strength', strength: 'strength', resistance: 'strength', 유산소: 'cardio', 카디오: 'cardio', cardio: 'cardio', 복합: 'hybrid', 하이브리드: 'hybrid', hybrid: 'hybrid' };
 
 export function parseDate(v) {
@@ -32,7 +32,7 @@ export function parseTable(text, stamp) {
   const lines = text.replace(/^\ufeff/, '').split(/\r?\n/).filter(l => l.trim());
   if (!lines.length) return { rows: [], bad: 0 };
   const sep = lines.some(l => l.includes('\t')) ? '\t' : ',';
-  let col = { date: 0, time: 1, program: 2, type: 3, note: 4 }, start = 0;
+  let col = { date: 0, time: 1, program: 2, type: 3, note: 4, coach: 5 }, start = 0;
   for (let i = 0; i < Math.min(3, lines.length); i++) {
     const cells = split(lines[i], sep).map(c => c.trim().toLowerCase());
     if (!cells.some(c => HEAD.date.includes(c))) continue;
@@ -44,11 +44,11 @@ export function parseTable(text, stamp) {
     if (!date) { bad++; continue; }
     const time = parseTime(g('time')), type = TYPE[g('type').toLowerCase()], base = `csv-${date}-${time || g('program').toLowerCase()}`;
     const n = (seen.get(base) || 0) + 1; seen.set(base, n);
-    rows.push({ id: n > 1 ? `${base}-${n}` : base, date, time, program: g('program').replace(/\?$/, ''), type: type || plannedType(date), typeSource: type ? 'record' : 'weekday', note: g('note'), source: 'csv', updatedAt: stamp });
+    rows.push({ id: n > 1 ? `${base}-${n}` : base, date, time, program: g('program').replace(/\?$/, ''), type: type || plannedType(date), typeSource: type ? 'record' : 'weekday', note: g('note'), coach: g('coach'), source: 'csv', updatedAt: stamp });
   }
   return { rows, bad };
 }
 export function toCSV(sessions, types) {
   const q = v => { let t = String(v ?? ''); if (/^[=+\-@\t]/.test(t)) t = `'${t}`; return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; }; // 수식 실행 방지
-  return '\ufeff' + [['Date', 'Time', 'Program', 'Type', 'Comments'], ...sessions.map(x => [x.date, x.time, x.program, types[x.type], x.note])].map(r => r.map(q).join(',')).join('\r\n');
+  return '\ufeff' + [['Date', 'Time', 'Program', 'Type', 'Comments', 'Coach'], ...sessions.map(x => [x.date, x.time, x.program, types[x.type], x.note, x.coach])].map(r => r.map(q).join(',')).join('\r\n');
 }

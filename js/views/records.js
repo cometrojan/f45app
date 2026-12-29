@@ -13,7 +13,7 @@ export function sessionItem(s, all, showDate = true) {
   return h('li', {}, h('button', { type: 'button', class: 'item', onclick: () => editSession(s) },
     h('span', { class: 'item__main' },
       h('span', { class: 'item__title' }, s.program || '프로그램 미기록', s.programUnsure && h('span', { class: 'badge badge--est' }, '이름 불확실'), same > 1 && h('span', { class: 'badge badge--double' }, same > 2 ? '트리플' : '더블')),
-      h('span', { class: 'item__meta' }, showDate && `${fmtDate(s.date, s.date.slice(0, 4) !== String(new Date().getFullYear()))} ${M.DOW[M.dowIndex(s.date)]}`, h('span', {}, s.time || '시간 미기록'), s.dateEstimated && h('span', { class: 'badge badge--est' }, '날짜 추정'), s.note && h('span', {}, s.note))),
+      h('span', { class: 'item__meta' }, showDate && `${fmtDate(s.date, s.date.slice(0, 4) !== String(new Date().getFullYear()))} ${M.DOW[M.dowIndex(s.date)]}`, h('span', {}, s.time || '시간 미기록'), s.dateEstimated && h('span', { class: 'badge badge--est' }, '날짜 추정'), s.timeEstimated && h('span', { class: 'badge badge--est' }, '시간 추정'), s.coach && h('span', {}, `코치 ${s.coach}`), s.note && h('span', {}, s.note))),
     h('span', { class: 'item__side' }, typeTag(s.type))));
 }
 
@@ -30,7 +30,7 @@ export function render([sub = ''], redraw) {
   const move = n => { const d = new Date(y, m - 1 + n, 1); st.month = M.toKey(d).slice(0, 7); st.day = null; redraw(); };
   const inMonth = sessions.filter(s => s.date.startsWith(st.month));
   const q = st.q.trim().toLowerCase();
-  const list = st.day ? map.get(st.day) || [] : (q || st.type !== 'all' ? sessions : inMonth).filter(s => (st.type === 'all' || s.type === st.type) && (!q || `${s.program} ${s.note}`.toLowerCase().includes(q))).reverse();
+  const list = st.day ? map.get(st.day) || [] : (q || st.type !== 'all' ? sessions : inMonth).filter(s => (st.type === 'all' || s.type === st.type) && (!q || `${s.program} ${s.note} ${s.coach}`.toLowerCase().includes(q))).reverse();
 
   const results = h('div', { class: 'stack' });
   const cells = Array.from({ length: weeks * 7 }, (_, i) => {
@@ -47,7 +47,7 @@ export function render([sub = ''], redraw) {
       h('div', { class: 'cal__grid' }, M.DOW.map(d => h('span', { class: 'cal__dow' }, d)), cells),
       h('div', { class: 'legend' }, M.TYPE_KEYS.map(t => h('span', { class: 'legend__item' }, dot(t), M.TYPES[t])))),
     section(st.day ? fmtDate(st.day, true) : q || st.type !== 'all' ? `검색 결과 ${list.length}건` : `${m}월 목록`, st.day && h('button', { type: 'button', class: 'linkbtn', onclick: () => { st.day = null; redraw(); } }, '날짜 선택 해제'),
-      !st.day && [input({ type: 'search', id: 'q', placeholder: '전체 기간에서 프로그램·메모 검색', 'aria-label': '검색', value: st.q, onchange: e => { st.q = e.target.value; st.limit = 40; redraw(); } }), chips([['all', '전체'], ...Object.entries(M.TYPES)], st.type, v => { st.type = v; st.limit = 40; redraw(); })],
+      !st.day && [input({ type: 'search', id: 'q', placeholder: '프로그램·코치·메모 검색 (전체 기간)', 'aria-label': '검색', value: st.q, onchange: e => { st.q = e.target.value; st.limit = 40; redraw(); } }), chips([['all', '전체'], ...Object.entries(M.TYPES)], st.type, v => { st.type = v; st.limit = 40; redraw(); })],
       results),
     h('button', { type: 'button', class: 'fab', 'aria-label': '출석 추가', onclick: () => editSession(st.day ? { date: st.day } : null) }, icon('plus')),
   ];

@@ -23,7 +23,7 @@ F45 앱 화면 녹화·캡처 읽기(윈도우): `python tools/read_captures.py 
 
 1. GitHub에 **비공개** 저장소를 만듭니다(예: `f45-data`).
 2. [Fine-grained 토큰](https://github.com/settings/personal-access-tokens/new)을 그 저장소 하나, `Contents: Read and write` 권한으로 만듭니다.
-3. 앱 설정 → GitHub 동기화에 저장소와 토큰을 넣습니다. 공개 저장소는 앱이 거절합니다.
+3. 앱 첫 화면의 로그인에 저장소와 토큰을 넣습니다. 공개 저장소는 앱이 거절합니다. 다른 기기는 설정 → 다른 기기 로그인의 QR을 찍으면 됩니다.
 
 ## F45 - Korea (new) 앱 연동
 

@@ -1,5 +1,7 @@
 import * as M from '../model.js';
 import * as store from '../store.js';
+import * as gh from '../github.js';
+import { loginSheet } from './login.js';
 import { h, bar, btn, empty, icon, notice, section, typeTag, fmtDate } from '../ui.js';
 import { sessionItem } from './records.js';
 import { editSession, guessProgram, typeFor } from './session.js';
@@ -11,9 +13,9 @@ const left = ms => { const m = Math.ceil(ms / 60000); return m >= 60 ? `${Math.f
 export function render() {
   const d = store.get(), p = d.profile, now = new Date(), today = M.toKey(now);
   if (!d.sessions.length && !p.baseline) {
-    return [empty('아직 기록이 없습니다. 백업 파일을 가져오거나 첫 출석을 남겨 보세요.',
-      btn('백업·엑셀 가져오기', () => importSheet(), 'btn--primary', 'upload'), btn('첫 출석 기록', () => editSession(null, today), '', 'plus'),
-      h('a', { class: 'btn btn--ghost', href: '#/settings' }, icon('cloud'), 'GitHub 저장소 연결'))];
+    if (gh.config()) return [empty('내 기록을 불러오는 중입니다…', btn('다시 시도', () => document.getElementById('syncBtn').click(), '', 'cloud'))];
+    return [empty('내 계정으로 로그인하면 지금까지의 기록이 바로 나옵니다.', btn('로그인', loginSheet, 'btn--primary', 'cloud'),
+      btn('로그인 없이 첫 출석 기록', () => editSession(null, today), '', 'plus'), btn('백업·엑셀 가져오기', () => importSheet(), 'btn--ghost', 'upload'))];
   }
   const total = M.totalCount(d), goal = Math.floor(total / 50) * 50 + 50, wk = M.weekSummary(d.sessions, today);
   const done = d.sessions.filter(s => s.date === today), prog = guessProgram(d.sessions, today), type = done[0]?.type || typeFor(d.sessions, prog, today);

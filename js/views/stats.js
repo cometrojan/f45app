@@ -19,6 +19,7 @@ export function render(_, redraw) {
   const est = list.filter(s => s.typeSource === 'weekday' || s.typeSource === 'program').length;
   const slots = [['8시 전', 0, 8], ['8~11시', 8, 11], ['11~14시', 11, 14], ['14~18시', 14, 18], ['18시 이후', 18, 24]];
   const timed = list.filter(s => s.time), byslot = slots.map(([k, a, b]) => [k, timed.filter(s => { const x = Number(s.time.slice(0, 2)); return x >= a && x < b; }).length]);
+  const coached = list.filter(s => s.coach);
   const dows = M.DOW.map((k, i) => [k, list.filter(s => M.dowIndex(s.date) === i).length]);
   const end = last?.date || today, hs = M.addDays(M.weekStart(end), -52 * 7), map = M.byDate(all);
   const cells = Array.from({ length: M.diffDays(hs, end) + 1 }, (_, i) => { const date = M.addDays(hs, i); return { date, n: map.get(date)?.length || 0 }; });
@@ -34,6 +35,7 @@ export function render(_, redraw) {
     section('시간대', null, card(hbars(byslot), timed.length < list.length && h('p', { class: 'hint' }, `시간이 없는 ${list.length - timed.length}회 제외`))),
     section('요일', null, card(hbars(dows))),
     section('많이 한 프로그램', null, card(hbars(M.countBy(list, s => s.program).slice(0, 10)))),
+    coached.length > 0 && section('함께한 코치', null, card(hbars(M.countCoaches(coached).slice(0, 10)), coached.length < list.length && h('p', { class: 'hint' }, `코치가 적힌 ${coached.length}회 기준. 둘이 진행한 수업은 두 명 모두 셉니다.`))),
     section('1년 히트맵', h('span', {}, `${end.slice(2).replaceAll('-', '.')}까지`), card(heat(cells), h('div', { class: 'legend' }, [['0', '없음'], ['1', '1회'], ['2', '2회'], ['3', '3회 이상']].map(([l, t]) => h('span', { class: 'legend__item' }, h('span', { class: 'heat__cell', 'data-level': l }), t))))),
   ];
 }

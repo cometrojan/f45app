@@ -23,7 +23,7 @@ export function editSession(rec, today = M.toKey(new Date())) {
   const { sessions, profile } = store.get(), isNew = !rec?.id, date0 = rec?.date || today;
   const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes(), times = timeOptions(sessions);
   const slot = isNew && date0 === today ? times.filter(t => mins(t) <= nowMin + 20).pop() || times[0] : '';
-  const f = { program: '', note: '', time: slot, ...rec, date: date0 };
+  const f = { program: '', note: '', coach: '', time: slot, ...rec, date: date0 };
   if (isNew && !f.program) f.program = guessProgram(sessions, f.date);
   let type = rec?.type || typeFor(sessions, f.program, f.date), typeTouched = !isNew;
 
@@ -32,6 +32,11 @@ export function editSession(rec, today = M.toKey(new Date())) {
   const time = input({ type: 'time', value: f.time, onchange: () => { drawChips(); check(); } });
   const program = input({ value: f.program, list: 'programs', maxlength: 60, autocomplete: 'off', placeholder: '예: Titans', oninput: autoType });
   const note = h('textarea', { class: 'input', maxlength: 500, placeholder: '무게, 컨디션, 파트너…' }); note.value = f.note;
+  // 자주 만나는 코치는 눌러서 넣고 뺀다. 최근 1년 기록에서 고른다.
+  const recent = M.countCoaches(sessions.filter(s => s.date >= M.addDays(today, -365))).slice(0, 10).map(x => x[0]), coachBox = h('div', { class: 'chips' });
+  const coach = input({ value: f.coach || '', maxlength: 80, autocomplete: 'off', placeholder: '두 명이면 쉼표로', oninput: () => drawCoach() });
+  function drawCoach() { const on = M.coachesOf({ coach: coach.value }); coachBox.replaceChildren(...recent.map(c => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(on.includes(c)), onclick: () => { coach.value = (on.includes(c) ? on.filter(x => x !== c) : [...on, c]).join(', '); drawCoach(); } }, c))); }
+  drawCoach();
   const drawType = () => typeBox.replaceChildren(seg(Object.entries(M.TYPES), type, v => { type = v; typeTouched = true; }, '유형'));
   const drawChips = () => chipBox.replaceChildren(chips(times.map(t => [t, t]), time.value, v => { time.value = v; drawChips(); check(); }));
   function autoType() { if (!typeTouched && M.isDate(date.value)) { type = typeFor(sessions, program.value.trim(), date.value); drawType(); } }
@@ -44,12 +49,12 @@ export function editSession(rec, today = M.toKey(new Date())) {
   sheet(isNew ? '출석 기록' : '기록 편집', () => [
     h('div', { class: 'grid-2' }, field('날짜', date), field('시간', time)), chipBox, warn,
     field('프로그램', program), h('datalist', { id: 'programs' }, M.countBy(sessions, s => s.program).slice(0, 80).map(([v]) => h('option', { value: v }))),
-    h('div', { class: 'field' }, h('span', { class: 'field__label' }, '유형'), typeBox), field('메모', note),
+    h('div', { class: 'field' }, h('span', { class: 'field__label' }, '유형'), typeBox), field('코치', coach), recent.length > 0 && coachBox, field('메모', note),
   ], close => [
     !isNew && btn('삭제', () => { close(); confirmSheet('기록 삭제', `${fmtDate(rec.date, true)} ${rec.time} ${rec.program} 기록을 지울까요?`, '삭제', () => { store.remove('sessions', rec.id); toast('삭제했습니다', ['되돌리기', () => store.put('sessions', rec)]); }); }, 'btn--danger', 'trash'),
     btn('저장', () => {
       if (!M.isDate(date.value)) { toast('날짜를 확인해 주세요'); return; }
-      store.put('sessions', { source: 'manual', phase: '', ...rec, id: rec?.id || M.uid('s'), date: date.value, time: time.value, program: program.value.trim(), type, typeSource: typeTouched ? 'record' : 'program', dateEstimated: false, programUnsure: false, note: note.value.trim() });
+      store.put('sessions', { source: 'manual', phase: '', ...rec, id: rec?.id || M.uid('s'), date: date.value, time: time.value, program: program.value.trim(), type, typeSource: typeTouched ? 'record' : 'program', dateEstimated: false, timeEstimated: !!rec?.timeEstimated && date.value === rec.date && time.value === rec.time, programUnsure: false, coach: M.coachesOf({ coach: coach.value }).join(', '), note: note.value.trim() });
       close(); toast(isNew ? `출석 완료! 누적 ${M.totalCount(store.get())}회` : '저장했습니다');
     }, 'btn--primary', 'check'),
   ]);

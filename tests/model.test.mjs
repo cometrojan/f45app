@@ -121,3 +121,9 @@ test('PEAK500: 옛 이름에서 부문을 읽고, 부문·규격별로 묶는다
   assert.equal(M.peakWeak({ stations: { ski: 66, row: 71 } }), null); assert.deepEqual(M.peakWeak({ stations: { bike: 80, devils: 68, ski: 62, shuttle: 62, row: 70 } }), { names: ['스키 에르그', '셔틀 + 쓰러스터'], left: 38 });
   assert.match(M.peakSpec('mixed-pair', 'open'), /남 9kg×2 · 15kg, 여 4kg×2 · 10kg/);
 });
+test('PEAK500 작전: 에르그 공식과 목표 배분', () => {
+  assert.ok(Math.abs(M.ergWatts(81) - 195.3) < 0.1); assert.ok(Math.abs(M.ergCal(M.ergWatts(70)) - 70) < 1e-9); assert.equal(M.mmss(Math.round(M.ergSplit(81))), '2:01');
+  const sum = g => Object.values(g).reduce((a, b) => a + b, 0), pair = { bike: 100, devils: 68, ski: 81, shuttle: 65, row: 81 }, one = { bike: 80, devils: 68, ski: 62, shuttle: 62, row: 70 };
+  for (const [st, target] of [[pair, 400], [one, 371], [one, 400], [one, 500], [{ bike: 10, devils: 5, ski: 20, shuttle: 12, row: 20 }, 100]]) { const r = M.peakStrategy(st, target); assert.equal(sum(r.goals), target); for (const k in st) assert.ok(r.goals[k] >= st[k] && r.goals[k] <= 100, k); }
+  assert.ok(M.peakStrategy(pair, 400).faster < 0.04); assert.ok(M.peakStrategy(one, 400).faster > 0.1);
+});

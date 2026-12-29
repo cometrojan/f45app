@@ -8,6 +8,7 @@ import * as stats from './views/stats.js';
 import * as challenge from './views/challenge.js';
 import * as perf from './views/perf.js';
 import * as settings from './views/settings.js';
+import { loginFromLink } from './views/login.js';
 
 const views = { home, records, stats, challenge, perf, settings };
 const TABS = [['home', 'home', '홈'], ['records', 'calendar', '기록'], ['stats', 'chart', '통계'], ['challenge', 'trophy', '챌린지'], ['perf', 'bolt', '퍼포먼스']];
@@ -39,11 +40,11 @@ try { store.load(); } catch (e) { toast(e.message); }
 // 다른 기기의 변경이 들어와도 입력 중인 시트·설정이나 돌아가는 타이머를 끊지 않는다. 다음 화면 이동 때 반영된다.
 const busy = () => document.querySelector('dialog[open]') || route()[0] === 'settings' || perf.timerOn();
 store.subscribe(origin => { if (origin !== 'remote' || !busy()) draw(); if (origin === 'local') { clearTimeout(timer); timer = setTimeout(sync, 4000); } });
-addEventListener('hashchange', draw);
+addEventListener('hashchange', () => { loginFromLink(); draw(); });
 addEventListener('error', e => toast(`오류: ${e.message}`));
 addEventListener('unhandledrejection', e => toast(`오류: ${e.reason?.message || e.reason}`));
 addEventListener('storage', e => { if (e.key === 'f45log.data') { store.load(); draw(); } }); // 다른 탭에서 고친 내용 반영
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (route()[0] === 'home' && !document.querySelector('dialog[open]')) draw(); sync(); } });
 setInterval(() => { if (!document.hidden && route()[0] === 'home' && !document.querySelector('dialog[open]')) draw(); }, 60000);
-draw(); sync();
+loginFromLink(); draw(); sync();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

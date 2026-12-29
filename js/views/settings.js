@@ -2,6 +2,7 @@ import * as M from '../model.js';
 import * as store from '../store.js';
 import * as gh from '../github.js';
 import { parseTable, toCSV } from '../importer.js';
+import { loginSheet, shareLogin } from './login.js';
 import { h, btn, confirmSheet, download, field, icon, input, notice, num, numInput, section, seg, sheet, toast } from '../ui.js';
 
 export const title = '설정';
@@ -27,9 +28,9 @@ export function render(_, redraw) {
   };
   const nG = d.sessions.filter(s => s.source === 'glofox' || s.externalId).length;
   return [
-    section('GitHub 동기화', null, h('div', { class: 'card' }, cfg ? [h('div', { class: 'row' }, icon('cloud'), h('b', {}, cfg.repo)), h('div', { class: 'card__sub' }, cfg.lastSync ? `마지막 동기화 ${new Date(cfg.lastSync).toLocaleString('ko-KR')}` : '아직 동기화하지 않았습니다'),
-      h('div', { class: 'row' }, btn('지금 동기화', () => document.getElementById('syncBtn').click(), 'btn--primary', 'cloud'), btn('연결 해제', () => { gh.setConfig(null); redraw(); toast('이 기기의 토큰을 지웠습니다'); }, 'btn--ghost'))]
-      : [h('p', { class: 'card__sub' }, '비공개 저장소에 기록을 보관하면 휴대폰과 PC에서 함께 쓸 수 있습니다.'), btn('저장소 연결', () => connect(redraw), 'btn--primary', 'cloud')])),
+    section('내 계정', null, h('div', { class: 'card' }, cfg ? [h('div', { class: 'row' }, icon('cloud'), h('b', {}, cfg.repo)), h('div', { class: 'card__sub' }, cfg.lastSync ? `마지막 동기화 ${new Date(cfg.lastSync).toLocaleString('ko-KR')}` : '아직 동기화하지 않았습니다'),
+      h('div', { class: 'row' }, btn('지금 동기화', () => document.getElementById('syncBtn').click(), 'btn--primary', 'cloud'), btn('다른 기기 로그인', shareLogin, '', 'users')), btn('로그아웃', () => { gh.setConfig(null); redraw(); toast('이 기기에서 로그아웃했습니다. 기록은 남아 있습니다.'); }, 'btn--ghost')]
+      : [h('p', { class: 'card__sub' }, '로그인하면 지금까지의 기록이 바로 나오고, 휴대폰과 PC에서 함께 쓸 수 있습니다.'), btn('로그인', loginSheet, 'btn--primary', 'cloud')])),
     section('F45 - Korea (new) 연동', null, h('div', { class: 'card' }, h('div', { class: 'row' }, icon(nG ? 'check' : 'clock'), h('b', {}, nG ? `앱 출석 ${nG}건 연동됨` : 'API 키 대기 중')),
       h('p', { class: 'card__sub' }, '이 앱은 Glofox 플랫폼입니다. 공식 API 키는 지점 관리자만 신청할 수 있어 다니는 지점의 발급이 필요합니다. 키를 비공개 저장소에 등록하면 매일 출석을 자동으로 가져옵니다. 그 전에는 아래에서 표를 붙여넣어 채울 수 있습니다.'))),
     section('데이터', null, h('div', { class: 'card' }, h('div', { class: 'card__sub' }, `상세 기록 ${d.sessions.length}회 · 이 기기에 저장됨`), btn('가져오기 (백업·엑셀·CSV)', () => importSheet(), '', 'upload'),
@@ -44,18 +45,6 @@ export function render(_, redraw) {
     btn('저장', saveProfile, 'btn--primary big', 'check'),
     btn('이 기기의 데이터 지우기', () => confirmSheet('데이터 지우기', '이 기기에 저장된 기록과 GitHub 토큰을 지웁니다. GitHub에 올린 데이터는 남습니다. 먼저 백업하세요.', '지우기', () => { gh.setConfig(null); store.wipe(); location.hash = '#/home'; }), 'btn--danger', 'trash'),
   ];
-}
-// GitHub의 공식 미리 채우기 주소. 저장소 선택만은 주소로 정할 수 없어 사용자가 직접 고른다.
-const tokenUrl = owner => `https://github.com/settings/personal-access-tokens/new?${new URLSearchParams({ name: 'F-LOG', description: 'F-LOG 운동기록 동기화', ...(owner && { target_name: owner }), expires_in: '366', contents: 'write' })}`;
-function connect(redraw) {
-  const host = /^([\w-]+)\.github\.io$/.exec(location.hostname)?.[1], link = h('a', { class: 'btn', href: tokenUrl(host), target: '_blank', rel: 'noopener noreferrer' }, icon('cloud'), '토큰 만들기 (새 창)');
-  const repo = input({ value: host ? `${host}/f45-data` : '', oninput: e => { link.href = tokenUrl(/^([\w-]+)\//.exec(e.target.value.trim())?.[1]); }, placeholder: '아이디/f45-data', autocapitalize: 'off', autocomplete: 'off', spellcheck: 'false' }), token = input({ type: 'password', placeholder: 'github_pat_…', autocomplete: 'off' }), msg = h('div', { 'aria-live': 'polite' });
-  sheet('GitHub 저장소 연결', () => [field('비공개 저장소', repo), h('p', { class: 'hint' }, '새 창에서 Repository access를 Only select repositories로 바꿔 이 저장소 하나만 고른 뒤, 맨 아래 Generate token을 누르고 복사해 오세요. 이름과 권한은 미리 채워집니다.'), link, field('토큰', token, '이 기기에만 저장됩니다. 1년 뒤 만료되면 다시 만들면 됩니다.'), msg], close => [btn('연결', async e => {
-    const cfg = { repo: repo.value.trim(), token: token.value.trim() }, b = e.currentTarget;
-    if (!/^[\w.-]+\/[\w.-]+$/.test(cfg.repo) || !cfg.token) { msg.replaceChildren(notice('warn', '저장소는 아이디/이름 형식으로, 토큰도 함께 넣어 주세요.')); return; }
-    b.disabled = true;
-    try { await gh.check(cfg); gh.setConfig(cfg); close(); redraw(); document.getElementById('syncBtn').click(); } catch (x) { msg.replaceChildren(notice('warn', x.message)); b.disabled = false; }
-  }, 'btn--primary')]);
 }
 export function importSheet() {
   const file = input({ type: 'file', accept: '.json,.csv,.tsv,.txt' }), text = h('textarea', { class: 'input pasted', placeholder: 'Date\tTime\tProgram\tType\tComments' }), msg = h('div', { 'aria-live': 'polite' });

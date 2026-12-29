@@ -1,8 +1,8 @@
 // 화면과 무관한 순수 로직. 날짜는 전부 'YYYY-MM-DD' 로컬 문자열로 다룬다.
-export const TYPES = { strength: '근력', cardio: '유산소', hybrid: '복합' };
+export const TYPES = { strength: '근력', cardio: '유산소', hybrid: '하이브리드' };
 export const TYPE_KEYS = Object.keys(TYPES);
 export const DOW = ['월', '화', '수', '목', '금', '토', '일'];
-// F45 주간 편성(월·수 유산소, 화·목 근력, 금·토 복합). 일요일은 지점 편성이 달라 근력으로 추정.
+// F45 주간 편성(월·수 유산소, 화·목 근력, 금·토 하이브리드). 일요일은 지점 편성이 달라 근력으로 추정.
 const DOW_TYPE = ['cardio', 'strength', 'cardio', 'strength', 'hybrid', 'hybrid', 'strength'];
 const DAY = 86400000;
 const pad = n => String(n).padStart(2, '0');
@@ -43,6 +43,7 @@ export function normalize(raw) {
         if (!TYPES[x.type]) { x.type = plannedType(x.date); x.typeSource = 'weekday'; }
         if (!isTime(x.time || '')) x.time = '';
         x.program = String(x.program ?? '');
+        x.coach = coachesOf(x).join(', ');
       }
       if (k === 'cross' && !KINDS[x.kind]) x.kind = 'other';
       if (k === 'daily') x.done = Array.isArray(x.done) ? x.done.filter(i => typeof i === 'string') : [];
@@ -74,6 +75,13 @@ const skey = s => `${s.date} ${s.time || '99:99'} ${s.id}`;
 export const sortSessions = list => [...list].sort((x, y) => (skey(x) < skey(y) ? -1 : 1));
 
 /** Glofox 등 외부 출석을 합친다. 날짜+시간이 같은 수기 기록이 있으면 새로 만들지 않고 연결만 한다. */
+/** 한 수업에 코치가 둘일 수 있어 쉼표로 나눠 적는다. */
+export const coachesOf = s => [...new Set(String(s.coach ?? '').split(/[,/&]/).map(t => t.trim()).filter(Boolean))];
+export function countCoaches(list) {
+  const m = new Map(); for (const s of list) for (const c of coachesOf(s)) m.set(c, (m.get(c) || 0) + 1);
+  return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
 export function mergeExternal(data, incoming) {
   const byId = new Set(data.sessions.map(s => s.id));
   const slot = new Map(data.sessions.filter(s => s.time).map(s => [`${s.date} ${s.time}`, s]));
@@ -87,7 +95,7 @@ export function mergeExternal(data, incoming) {
     const same = (s.time && slot.get(`${s.date} ${s.time}`)) || untimed.get(key(s))?.shift();
     if (same) {
       const i = sessions.findIndex(x => x.id === same.id);
-      sessions[i] = { ...same, externalId: s.id, time: same.time || s.time, program: same.program || s.program, updatedAt: s.updatedAt };
+      sessions[i] = { ...same, externalId: s.id, time: same.time || s.time, program: same.program || s.program, coach: same.coach || s.coach || '', updatedAt: s.updatedAt };
       linked++;
     } else { sessions.push(s); byId.add(s.id); added++; }
   }
@@ -221,6 +229,23 @@ export function peakWeak(p) {
 }
 /** 셔틀 20회를 마쳐야 쓰러스터를 셀 수 있으므로 합계만으로 둘을 나눌 수 있다. */
 export const shuttleSplit = v => ({ runs: Math.min(20, v), thrusters: Math.max(0, v - 20) });
+/** Concept2 공식: 시간당 칼로리 = 와트 × 4 × 0.8604 + 300. 한 스테이션이 5분이라 12로 나눈다. */
+export const ergWatts = cal => (cal * 12 - 300) / 3.4416, ergCal = w => (w * 3.4416 + 300) / 12, ergSplit = cal => 500 * Math.cbrt(2.8 / ergWatts(cal));
+/** 동작 하나에 드는 시간(초) 추정. shuttle은 20회 전체. 목표를 나눌 때만 쓴다. */
+export const PEAK_EST = { press: 5.5, lunge: 2, shuttle: 90 };
+/** 모든 종목을 같은 비율(faster)로 빠르게 했을 때 target에 닿는 가장 작은 비율과 그때의 점수. 한 종목에 몰지 않아 가장 덜 무리한 배분이다. */
+export function peakStrategy(st, target) {
+  const { press, lunge, shuttle } = PEAK_EST, cost = i => (i % 20 < 8 ? press : lunge), keys = PEAK_STATIONS.map(([k]) => k);
+  const at = p => { const g = {};
+    for (const k of ['bike', 'ski', 'row']) g[k] = st[k] <= 25 ? st[k] * (1 + p) : ergCal(ergWatts(st[k]) * (1 + p));
+    let n = st.devils, left = Array.from({ length: n }, (_, i) => cost(i)).reduce((a, b) => a + b, 0) * p; while (left >= cost(n)) left -= cost(n++); g.devils = n;
+    g.shuttle = st.shuttle < 20 ? st.shuttle * (1 + p) : 20 + (st.shuttle - 20) * (300 * (1 + p) - shuttle) / (300 - shuttle);
+    return Object.fromEntries(keys.map(k => [k, Math.min(100, Math.floor(g[k] + 1e-9))])); };
+  for (let i = 0; i <= 2000; i++) { const goals = at(i / 1000); let over = keys.reduce((n, k) => n + goals[k], 0) - target; if (over < 0) continue;
+    for (const k of ['ski', 'row', 'bike', 'shuttle', 'devils']) while (over > 0 && goals[k] > st[k]) { goals[k]--; over--; } // 반올림으로 넘친 점수는 돌려준다
+    return { faster: i / 1000, goals }; }
+  return null;
+}
 /** 부문·규격. 예전 기록은 자유 입력 이름에서 읽어 낸다. */
 export function peakDivision(p) {
   if (PEAK_CATS[p.cat]) return { cat: p.cat, level: p.level || '' };

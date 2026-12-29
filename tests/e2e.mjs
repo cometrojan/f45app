@@ -121,10 +121,47 @@ test('PEAK500: 결과 입력·규칙 검사·신기록·완주 시간·옛 기�
   await p.locator('.item', { hasText: '337점' }).click(); assert.equal(await g.getByLabel(/총점만 알 때/).inputValue(), '337'); await g.getByLabel('메모').fill('첫 출전'); await save(); const o = (await data()).peak.find(x => x.id === 'old'); assert.deepEqual([o.total, o.cat, o.dateUnknown, o.note], [337, 'mixed-pair', true, '첫 출전']);
   assert.deepEqual(errors, []); await done();
 });
-test('GitHub 연결 화면: 토큰 주소가 계정과 권한을 미리 채운다', O, async () => {
-  const { page: p, errors, done } = await open({ hash: '#/settings' }); await p.getByRole('button', { name: '저장소 연결' }).click(); await p.getByLabel('비공개 저장소').fill('someone/f45-data');
-  const u = new URL(await p.getByRole('link', { name: /토큰 만들기/ }).getAttribute('href')); assert.equal(u.origin + u.pathname, 'https://github.com/settings/personal-access-tokens/new'); assert.deepEqual([u.searchParams.get('target_name'), u.searchParams.get('contents'), u.searchParams.get('expires_in')], ['someone', 'write', '366']);
-  await p.getByRole('button', { name: '연결', exact: true }).click(); await p.getByText('토큰도 함께 넣어 주세요').waitFor(); assert.deepEqual(errors, []); await done();
+const fakeRepo = data => ctx => ctx.route('https://api.github.com/**', r => {
+  const q = r.request(), h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, send = (status, json) => r.fulfill({ status, headers: h, json });
+  if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: h });
+  if (q.headers().authorization !== 'Bearer github_pat_good') return send(401, {});
+  if (!q.url().includes('/contents/')) return send(200, { private: true });
+  return q.method() === 'GET' ? send(200, { sha: '1', encoding: 'base64', content: Buffer.from(JSON.stringify(data)).toString('base64') }) : send(200, {});
+});
+test('로그인: 파일 없이 기록이 바로 나온다, 틀린 열쇠 안내, 로그아웃', O, async () => {
+  const { page: p, errors, data, done } = await open({ data: null, setup: fakeRepo(fixture()) }), g = p.locator('dialog'), go = g.getByRole('button', { name: '로그인', exact: true });
+  await p.getByRole('button', { name: '로그인', exact: true }).click(); await g.getByLabel('계정/기록 저장소').fill('someone/f45-data');
+  await g.getByText('열쇠가 없다면').click(); const u = new URL(await g.getByRole('link', { name: /열쇠 만들기/ }).getAttribute('href')); assert.equal(u.origin + u.pathname, 'https://github.com/settings/personal-access-tokens/new'); assert.deepEqual([u.searchParams.get('target_name'), u.searchParams.get('contents'), u.searchParams.get('expires_in')], ['someone', 'write', '366']);
+  await go.click(); await g.getByText('열쇠도 함께 넣어 주세요').waitFor();
+  const key = g.getByLabel('열쇠 (GitHub 토큰)'); await key.fill('bad'); await go.click(); await g.getByText(/만료됐거나 잘못됐습니다/).waitFor(); assert.equal(await p.evaluate(() => localStorage['f45log.github']), undefined);
+  await key.fill('github_pat_good'); await go.click(); await p.waitForFunction(() => document.querySelector('.card--hero .card__value')?.textContent === '424회'); assert.equal(await g.count(), 0); assert.equal((await data()).sessions.length, fixture().sessions.length);
+  await p.evaluate(() => { location.hash = '#/settings'; }); await p.getByRole('button', { name: '로그아웃' }).click(); await p.getByRole('button', { name: '로그인', exact: true }).waitFor(); assert.equal(await p.evaluate(() => localStorage['f45log.github']), undefined); assert.ok((await data()).sessions.length);
+  assert.deepEqual(errors.filter(e => !/401/.test(e)), []); await done();
+});
+test('QR 로그인: 주소에서 열쇠를 지우고 계정을 확인받은 뒤에만 연결한다', O, async () => {
+  const hash = '#/login/someone/f45-data/github_pat_good', { page: p, errors, done } = await open({ data: null, hash, setup: fakeRepo(fixture()) }), g = p.locator('dialog');
+  await g.getByText('someone/f45-data').waitFor(); assert.ok(!(await p.evaluate(() => location.href)).includes('github_pat')); assert.equal(await p.evaluate(() => localStorage['f45log.github']), undefined);
+  await g.getByRole('button', { name: '닫기' }).click(); await p.getByRole('button', { name: '로그인', exact: true }).waitFor(); assert.equal(await p.evaluate(() => localStorage['f45log.github']), undefined);
+  await p.evaluate(h => { location.hash = h; }, hash); await g.getByRole('button', { name: '로그인', exact: true }).click(); await p.waitForFunction(() => document.querySelector('.card--hero .card__value')?.textContent === '424회');
+  await p.evaluate(() => { location.hash = '#/settings'; }); await p.getByRole('button', { name: '다른 기기 로그인' }).click(); const box = await g.locator('.qr').boundingBox(); assert.ok(box.width >= 240 && Math.abs(box.width - box.height) < 2); assert.ok(await g.locator('.qr__fg').getAttribute('d'));
+  assert.deepEqual(errors, []); await done();
+});
+test('코치: 최근 코치 칩, 두 명 입력, 목록·검색·통계', O, async () => {
+  const d = fixture(); d.sessions = d.sessions.map((s, i) => ({ ...s, coach: i % 2 ? 'Coach A' : 'Coach B' }));
+  const { page: p, errors, data, done } = await open({ data: d, hash: '#/records' }), g = p.locator('dialog'); await p.getByRole('button', { name: '출석 추가' }).click();
+  await g.getByRole('button', { name: 'Coach A' }).click(); await g.getByRole('button', { name: 'Coach B' }).click(); assert.equal(await g.getByLabel('코치', { exact: true }).inputValue(), 'Coach A, Coach B'); await g.getByRole('button', { name: '저장' }).click();
+  assert.ok((await data()).sessions.some(s => s.coach === 'Coach A, Coach B')); await p.getByText('코치 Coach A, Coach B').first().waitFor();
+  await p.getByPlaceholder(/코치/).fill('coach b'); await p.getByPlaceholder(/코치/).press('Enter'); await p.waitForFunction(() => { const x = [...document.querySelectorAll('.item')]; return x.length && x.every(e => /Coach B/.test(e.textContent)); });
+  await p.evaluate(() => { location.hash = '#/stats'; }); await p.getByText('함께한 코치').waitFor(); assert.deepEqual(errors, []); await done();
+});
+test('PEAK500 작전: 다음 티어까지 배분, 1차 목표, 더블 규칙, 목표 저장', O, async () => {
+  const d = fixture(), S = (bike, devils, ski, shuttle, row) => ({ bike, devils, ski, shuttle, row }), u = { updatedAt: '2026-12-01T00:00:00Z' };
+  d.peak = [{ id: 'a', date: '2026-11-29', cat: 'men-pair', level: 'open', stations: S(100, 68, 81, 65, 81), ...u }, { id: 'b', date: '2026-03-01', cat: 'men-single', level: 'classic', stations: S(80, 68, 62, 62, 70), ...u }];
+  const { page: p, errors, data, done } = await open({ data: d, hash: '#/records/peak' }), g = p.locator('dialog'), go = p.getByRole('button', { name: '400점 작전 보기' });
+  await go.first().click(); await g.getByText('395 → 400').waitFor(); await g.getByText(/둘이 동시에 해야 인정됩니다/).waitFor(); await g.getByText('만점').waitFor(); await g.getByRole('button', { name: '닫기' }).click();
+  await go.last().click(); await g.getByText('342 → 371').waitFor(); await g.getByRole('button', { name: '400점', exact: true }).click(); await g.getByText('342 → 400').waitFor(); await g.getByRole('button', { name: '이 점수를 목표로 저장' }).click();
+  const plan = (await data()).peak.find(x => x.plan); assert.equal(plan.cat, 'men-single'); assert.equal(Object.values(plan.stations).reduce((a, b) => a + b), 400); await p.getByText(/눈금은 목표\(400점\)/).waitFor();
+  assert.deepEqual(errors, []); await done();
 });
 test('GitHub 동기화: 충돌 재시도, 두 기기 병합, 공개 저장소 거절', O, async () => {
   const repo = { file: null, sha: 0, priv: true, conflicts: 1, auth: new Set() };

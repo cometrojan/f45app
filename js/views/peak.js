@@ -2,6 +2,7 @@
 import * as M from '../model.js';
 import * as store from '../store.js';
 import { trend } from '../charts.js';
+import { planSheet } from './peakplan.js';
 import { h, bar, btn, confirmSheet, empty, field, fmtDate, input, notice, num, numInput, icon, section, seg, sheet, toast } from '../ui.js';
 
 const today = () => M.toKey(new Date());
@@ -23,7 +24,8 @@ function group({ label, results, plans, plan, best }) {
     next && h('div', { class: 'card__sub' }, `${next.tier}(${next.at}점)까지 ${next.left}점`),
     h('div', { class: 'peaks' }, M.PEAK_STATIONS.filter(([k]) => shown.stations?.[k] != null).map(([k, l]) => h('div', { class: 'score' }, h('span', {}, l), bar(shown.stations[k] / 100, null, best && plan?.stations?.[k] != null ? plan.stations[k] / 100 : null), h('b', {}, String(shown.stations[k]))))),
     best && plan && h('p', { class: 'hint' }, `눈금은 목표(${scoreText(M.peakScore(plan))}점) 위치입니다.`),
-    weak && h('p', { class: 'hint' }, `가장 낮은 곳: ${weak.names.join(', ')} (100까지 ${weak.left})`)),
+    weak && h('p', { class: 'hint' }, `가장 낮은 곳: ${weak.names.join(', ')} (100까지 ${weak.left})`),
+    weak && next && M.peakStrategy(best.stations, next.at) && btn(`${next.at}점 작전 보기`, () => planSheet(best), '', 'bolt')),
   prev && last !== best && !last.dateUnknown && h('p', { class: 'hint' }, `최근 결과 ${scoreText(M.peakScore(last))}점 · 최고 기록 대비 ${diffText(M.peakScore(last), top)}`),
   dated.length > 1 && h('div', { class: 'card' }, trend(dated.map(r => ({ date: r.date, v: M.peakScore(r).points })), { goal: plan ? M.peakScore(plan).points : undefined, unit: '점', label: 'PEAK500 점수' })),
   h('ul', { class: 'list' }, [...results, ...plans].map((r, i) => { const x = M.peakScore(r), before = r.plan ? null : results[i + 1];

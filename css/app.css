@@ -70,6 +70,10 @@ body { word-break: keep-all; overflow-wrap: anywhere; }
 .icon-ok { color: var(--ok); } .icon-warn { color: var(--warn); }
 [hidden] { display: none !important; }
 .empty .btn svg { width: 20px; height: 20px; } /* 빈 상태 일러스트 크기가 버튼 아이콘에 번지지 않게 */
+.qr { display: block; width: min(100%, 300px); margin: 0 auto; border-radius: var(--radius-sm); }
+.qr__bg { fill: #fff; } .qr__fg { fill: #000; } /* 카메라가 읽도록 테마와 무관하게 흑백 */
+details > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+details > .btn { margin-top: var(--space-2); }
 .splitbtn { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; }
 .splitbtn > .split { flex: 1; }
 .station > .splitbtn { grid-area: split; }
