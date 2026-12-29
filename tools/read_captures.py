@@ -6,9 +6,9 @@ from pathlib import Path
 NAMES = {"t10": "T10", "zeus": "Zeus", "vegas": "Vegas", "crossfire": "Crossfire", "devilspeak": "Devil's Peak", "major6": "Major6", "yoga": "YOGA", "mvp": "MVP", "noho": "NOHO", "apex": "APEX", "goat": "GOAT", "fwd": "FWD", "socal": "SoCal"}
 key = lambda s: re.sub(r"[^a-z0-9가-힣]", "", s.lower().replace("i", "l").replace("|", "l"))  # 인식기가 자주 헷갈리는 I와 l을 같게 본다
 def known(path):
-    names = set(NAMES.values()) | {"Loyals", "Angry Birds", "Mont Blanc", "F45 Games Day"}
+    names = set(NAMES.values()) | {"Loyals", "Angry Birds", "Mont Blanc", "F45 Games Day", "After Glow", "PEAK500", "Special Ops Hollywood"}
     if path.exists(): names |= {s["program"] for s in json.loads(path.read_text(encoding="utf-8"))["sessions"] if s["program"]}
-    return {key(n): n for n in names}
+    return {key(n): n for n in names} | {key("Special Ops"): "Special Ops Hollywood"}  # 앱에는 줄여서 나온다
 
 def coach(text):
     """'Ann ., AIan .' → 'Ann, Alan'. 인식기는 I와 l을 헷갈리므로 이름의 첫 글자는 I, 나머지는 l로 본다."""
