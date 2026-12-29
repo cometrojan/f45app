@@ -16,7 +16,7 @@ export function richFixture() {
   d.profile.goals = { muscle: 30.5, score: 80 }; d.profile.history = ['지난 챌린지 2등'];
   d.strength = [['벤치프레스', 22.5, 8], ['데드리프트', 70, 5], ['벤치프레스', 20, 10]].map(([lift, weight, reps], i) => ({ id: `l${i}`, lift, weight, reps, sets: 4, rir: 1, tempo: '3-1-1-0', date: `2026-12-${20 - i * 5}`, note: '', ...u }));
   d.inbody = [[62.8, 29.1, 17.2, 77], [62.1, 29.3, 16.1, 78], [61.6, 29.6, 15.2, 79]].map(([weight, muscle, fatPct, score], i) => ({ id: `b${i}`, date: `2026-${10 + i}-01`, weight, muscle, fatPct, score, ...u }));
-  d.peak = [{ id: 'p', name: 'Open Single', date: '2026-11-29', stations: { bike: 80, devils: 68, ski: 62, shuttle: 62, row: 70 }, note: '', ...u }];
+  d.peak = [{ id: 'p', name: 'Men Open Single (Classic)', date: '2026-11-29', stations: { bike: 80, devils: 68, ski: 62, shuttle: 62, row: 70 }, note: '', ...u }, { id: 'p2', cat: 'men-single', level: 'classic', name: '남자 싱글 · Classic', date: '2026-08-16', stations: { bike: 74, devils: 60, ski: 58, shuttle: 51, row: 66 }, note: '', ...u }, { id: 'p3', cat: 'men-single', level: 'classic', plan: true, name: '남자 싱글 · Classic', date: '2027-03-01', stations: { bike: 88, devils: 80, ski: 74, shuttle: 78, row: 80 }, note: '3월 목표', ...u }, { id: 'p4', name: 'Mixed Double', total: 337, dateUnknown: true, date: '2026-12-01', stations: { ski: 66, row: 71 }, note: '', ...u }];
   const c = { ...newChallenge('2026-11-30'), id: 'c', ...u };
   for (let i = 0; i < 30; i++) c.log[addDays(c.start, i)] = { mission: i % 6 ? 1 : 0, diet: i % 4 ? 1 : 0, over: i % 13 === 5 ? 1 : 0, alcohol: i === 12 ? 2 : 0 };
   c.specials = [{ name: '등산', date: '2026-12-06' }]; c.body = { startFat: 17.2, endFat: 15.2, startMuscle: 29.1, endMuscle: 29.6 };

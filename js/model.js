@@ -201,9 +201,46 @@ export function counterStatus(counter, today, endKey) {
 }
 
 // ── 퍼포먼스 ──────────────────────────────────────────
-export const PEAK_STATIONS = [['bike', '바이크 에르그', 'cal'], ['devils', '데빌스 프레스 + 런지', 'reps'], ['ski', '스키 에르그', 'cal'], ['shuttle', '셔틀 + 쓰러스터', '점'], ['row', '로잉 에르그', 'cal']];
+export const PEAK_STATIONS = [['bike', '바이크 에르그', 'cal'], ['devils', '데빌스 + 런지', 'reps'], ['ski', '스키 에르그', 'cal'], ['shuttle', '셔틀 + 쓰러스터', '점'], ['row', '로잉 에르그', 'cal']];
 /** 스테이션 일부만 남은 과거 기록은 total을 직접 적어 둔다. */
 export const peakTotal = p => p.total ?? PEAK_STATIONS.reduce((n, [k]) => n + (Number(p.stations?.[k]) || 0), 0);
+export const PEAK_CATS = { 'men-single': '남자 싱글', 'men-pair': '남자 더블', 'women-single': '여자 싱글', 'women-pair': '여자 더블', 'mixed-pair': '혼성 더블' };
+/** 공식 티어(f45training.com/peak-500): [시작 점수, 이름] */
+export const PEAK_TIERS = [[0, 'Competitor'], [300, 'Intermediate'], [400, 'Advanced'], [450, 'Pro'], [500, 'Elite']];
+/** 스테이션마다 100이 끝. 다섯 개 모두 100이면 500 + 남은 시간으로 겨룬다. */
+export function peakScore(p) {
+  const points = peakTotal(p), full = PEAK_STATIONS.every(([k]) => p.stations?.[k] === 100);
+  return { points, full, remain: full ? p.remain || 0 : 0, tier: PEAK_TIERS.filter(([n]) => points >= n).pop()[1] };
+}
+export const peakCompare = (a, b) => a.points - b.points || a.remain - b.remain;
+export function peakNext(x) { const t = PEAK_TIERS.find(([n]) => n > x.points); return t ? { at: t[0], tier: t[1], left: t[0] - x.points } : null; }
+/** 다섯 스테이션을 모두 아는 기록에서만 약한 곳을 말한다. 동점이면 모두 알려 준다. */
+export function peakWeak(p) {
+  if (!PEAK_STATIONS.every(([k]) => p.stations?.[k] != null)) return null;
+  const low = Math.min(...PEAK_STATIONS.map(([k]) => p.stations[k])); return low < 100 ? { names: PEAK_STATIONS.filter(([k]) => p.stations[k] === low).map(x => x[1]), left: 100 - low } : null;
+}
+/** 셔틀 20회를 마쳐야 쓰러스터를 셀 수 있으므로 합계만으로 둘을 나눌 수 있다. */
+export const shuttleSplit = v => ({ runs: Math.min(20, v), thrusters: Math.max(0, v - 20) });
+/** 부문·규격. 예전 기록은 자유 입력 이름에서 읽어 낸다. */
+export function peakDivision(p) {
+  if (PEAK_CATS[p.cat]) return { cat: p.cat, level: p.level || '' };
+  const n = String(p.name || '').toLowerCase(), who = /mixed|혼성/.test(n) ? 'mixed' : /wom[ae]n|female|여자/.test(n) ? 'women' : /\bm[ae]n|\bmale|남자/.test(n) ? 'men' : '', size = who === 'mixed' || /double|pair|더블/.test(n) ? 'pair' : /single|individual|싱글/.test(n) ? 'single' : '';
+  return { cat: who && size ? `${who}-${size}` : null, level: /classic/.test(n) ? 'classic' : /open|beginner/.test(n) ? 'open' : '' };
+}
+export function peakLabel(p) { const d = peakDivision(p); return d.cat ? PEAK_CATS[d.cat] + ({ open: ' · Open', classic: ' · Classic' }[d.level] || '') : p.name || '부문 미상'; }
+export const peakKey = p => { const d = peakDivision(p); return d.cat ? `${d.cat}|${d.level}` : `이름|${p.name || ''}`; };
+const byRecent = (a, b) => !!a.dateUnknown - !!b.dateUnknown || (a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+export const peakLatest = list => list.filter(p => !p.plan).sort(byRecent)[0];
+/** 무게가 다르면 점수를 견줄 수 없어 부문·규격별로 묶는다. 최근에 한 부문이 먼저. */
+export function peakGroups(list) {
+  const m = new Map();
+  for (const p of [...list].sort(byRecent)) { const k = peakKey(p); if (!m.has(k)) m.set(k, { key: k, label: peakLabel(p), results: [], plans: [] }); m.get(k)[p.plan ? 'plans' : 'results'].push(p); }
+  return [...m.values()].map(g => ({ ...g, plan: g.plans[0], best: g.results.reduce((a, b) => (!a || peakCompare(peakScore(b), peakScore(a)) > 0 ? b : a), undefined) }));
+}
+export function peakSpec(cat, level) {
+  const W = { open: { men: '9kg×2 · 15kg', women: '4kg×2 · 10kg' }, classic: { men: '12.5kg×2 · 25kg', women: '8kg×2 · 15kg' } }[level]; if (!W) return '규격을 고르면 무게가 나옵니다';
+  const who = cat.split('-')[0]; return `덤벨 · 바벨 무게: ${who === 'mixed' ? `남 ${W.men}, 여 ${W.women}` : W[who]}`;
+}
 /** [키, 이름, 예시 시간(초), Men's Open 규격] */
 export const HYROX = [['ski', '스키 에르그 1,000m', 270, ''], ['push', '슬레드 푸시 50m', 150, '152kg'], ['pull', '슬레드 풀 50m', 240, '103kg'], ['burpee', '버피 브로드 점프 80m', 240, ''], ['row', '로잉 1,000m', 280, ''], ['farmers', '파머스 캐리 200m', 120, '24kg × 2'], ['lunge', '샌드백 런지 100m', 270, '20kg'], ['wall', '월볼 100회', 330, '6kg · 타깃 3.0m']];
 /** 더블스: 러닝은 함께 뛰고 스테이션만 나눈다. 분담(내 몫 %)대로 각자 작업 시간을 더한다. */

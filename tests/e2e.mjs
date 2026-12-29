@@ -79,7 +79,7 @@ test('퍼포먼스: 근력 신기록·템포·인바디·PEAK·HYROX', O, async 
   await p.getByRole('button', { name: '시작' }).click(); await p.waitForFunction(() => window.seen.length >= 4, null, { timeout: 20000 }); assert.deepEqual((await p.evaluate(() => window.seen)).slice(0, 4), ['ready', 'down', 'hold', 'up']);
   await p.getByRole('button', { name: '정지' }).click(); assert.equal(await p.locator('.timer__ring[data-phase]').count(), 0);
   await seg('인바디'); for (const [d, m] of [['2026-10-01', '29.3'], ['2026-12-01', '29.6']]) { await p.getByRole('button', { name: '인바디 기록 추가' }).click(); await p.locator('dialog input').nth(0).fill(d); await p.locator('dialog input').nth(2).fill(m); await p.locator('dialog').getByRole('button', { name: '저장' }).click(); } assert.equal(await p.locator('.chart .pt').count(), 2);
-  await seg('PEAK'); await p.getByRole('button', { name: /PEAK 500 기록/ }).click(); const i = p.locator('dialog input'); await i.nth(0).fill('싱글'); for (const [k, v] of [80, 68, 62, 62, 70].entries()) await i.nth(k + 2).fill(String(v)); await p.locator('dialog').getByRole('button', { name: '저장' }).click(); await p.locator('.card__value', { hasText: '342점' }).waitFor();
+  await seg('PEAK'); await p.getByRole('button', { name: 'PEAK500 결과 기록' }).waitFor();
   await seg('HYROX'); await p.getByText('D-135').waitFor(); assert.equal(await p.locator('.split').count(), 0); await p.getByRole('button', { name: '더블스' }).click(); await p.getByRole('button', { name: /^스키 에르그.*분담 나 50, 짝꿍 50/ }).click(); await p.locator('dialog').getByRole('button', { name: '60:40' }).click(); await p.locator('dialog').getByRole('button', { name: '적용' }).click(); await p.getByRole('button', { name: /^스키 에르그.*나 60, 짝꿍 40/ }).waitFor(); await p.getByRole('button', { name: '슬레드 푸시 50m 중점 종목' }).click(); assert.deepEqual((await data()).profile.hyroxPlan.focus, ['push']);
   const a = await p.locator('.card__value').last().textContent(); await p.getByRole('button', { name: '1km 러닝 ×8 줄이기' }).click(); assert.notEqual(await p.locator('.card__value').last().textContent(), a);
   assert.equal((await data()).strength.length, 3); assert.deepEqual(errors, []); await done();
@@ -104,6 +104,21 @@ test('병행 운동: 페이스·케이던스 경고·종류 전환·출석 수 �
 test('설정: 항목을 고쳐도 지난 체크가 유지된다', O, async () => {
   const { page: p, errors, data, done } = await open({ hash: '#/settings' }); const a = p.getByLabel('운동 직후'); await a.fill('단백질\n바나나'); await p.getByRole('button', { name: '저장', exact: true }).click(); await p.getByText('저장했습니다').waitFor();
   const r = (await data()).profile.routines; assert.equal(r.find(x => x.text === '단백질').id, 'r1'); assert.ok(r.some(x => x.text === '바나나')); assert.ok(!r.some(x => x.text === '전해질')); assert.deepEqual((await data()).profile.runTarget, { cadence: 180, cadenceMin: 176, hrLow: 124, hrHigh: 144 });
+  assert.deepEqual(errors, []); await done();
+});
+test('PEAK500: 결과 입력·규칙 검사·신기록·완주 시간·옛 기록 편집', O, async () => {
+  const d = fixture(); d.peak = [{ id: 'old', name: 'Mixed Double', total: 337, dateUnknown: true, date: '2026-12-01', stations: { ski: 66, row: 71 }, note: '', updatedAt: '1' }];
+  const { page: p, errors, data, done } = await open({ data: d, hash: '#/records' }); await p.getByRole('link', { name: 'PEAK500' }).click(); await p.getByRole('heading', { name: '혼성 더블' }).waitFor();
+  const g = p.locator('dialog'), start = () => p.getByRole('button', { name: 'PEAK500 결과 기록' }).click(), save = () => g.getByRole('button', { name: '저장' }).click();
+  const fill = async v => { for (const [k, x] of Object.entries(v)) await g.getByLabel(k).fill(String(x)); }, S = (a, b, c, e, f, r) => ({ '1. 바이크': a, '2. 데빌스': b, '3. 스키': c, '4. 셔틀': e, '4. 쓰러스터': f, '5. 로잉': r });
+  await start(); await g.getByLabel('부문').selectOption('men-single'); await g.getByRole('button', { name: 'Classic' }).click(); await g.getByText('12.5kg×2 · 25kg').waitFor();
+  await fill(S(80, 68, 62, 15, 42, 70)); await g.getByText(/셔틀 20회를 마친 뒤/).waitFor(); await save(); assert.equal((await data()).peak.length, 1); // 규칙에 어긋나면 저장되지 않는다
+  await fill({ '4. 셔틀': 20 }); assert.equal(await g.locator('.notice--warn').count(), 0); await g.getByText('342점').waitFor(); await g.getByText('Intermediate').waitFor(); await g.getByLabel('날짜').fill('2026-12-01'); await save();
+  await p.getByText('Advanced(400점)까지 58점').waitFor(); await p.getByText('가장 낮은 곳: 스키 에르그, 셔틀 + 쓰러스터 (100까지 38)').waitFor(); assert.equal((await data()).peak.at(-1).stations.shuttle, 62);
+  await start(); assert.equal(await g.getByLabel('부문').inputValue(), 'men-single'); await fill(S(120, 80, 70, 20, 50, 80)); await g.getByText('바이크는 0~100').waitFor(); await fill({ '1. 바이크': 90 }); await g.getByText('최고 기록보다 +48점').waitFor(); await save(); await p.getByText('신기록! 342 → 390점').waitFor(); assert.equal(await p.locator('.chart .pt').count(), 2);
+  await start(); await fill(S(100, 100, 100, 20, 80, 100)); await g.getByLabel(/남은 시간 합계/).fill('3:20'); await save(); await p.locator('.card__value', { hasText: '500 + 3:20' }).waitFor(); await p.getByText('Elite').first().waitFor();
+  await start(); await g.getByRole('button', { name: '목표' }).click(); await fill(S(90, 90, 90, 20, 70, 90)); await save(); await p.getByText(/눈금은 목표\(450점\)/).waitFor(); assert.equal(await p.locator('.bar__cap').count(), 5);
+  await p.locator('.item', { hasText: '337점' }).click(); assert.equal(await g.getByLabel(/총점만 알 때/).inputValue(), '337'); await g.getByLabel('메모').fill('첫 출전'); await save(); const o = (await data()).peak.find(x => x.id === 'old'); assert.deepEqual([o.total, o.cat, o.dateUnknown, o.note], [337, 'mixed-pair', true, '첫 출전']);
   assert.deepEqual(errors, []); await done();
 });
 test('GitHub 연결 화면: 토큰 주소가 계정과 권한을 미리 채운다', O, async () => {
@@ -135,7 +150,7 @@ test('GitHub 동기화: 충돌 재시도, 두 기기 병합, 공개 저장소 �
 });
 for (const [width, scheme] of [[360, 'dark'], [390, 'light'], [1200, 'dark']]) test(`배치: ${width}px ${scheme} 모든 화면에 넘침·오류·주입 없음`, O, async () => {
   const { page: p, errors, done } = await open({ width, scheme, data: richFixture() });
-  for (const h of ['home', 'records', 'records/cross', 'stats', 'challenge', 'perf/lift', 'perf/tempo', 'perf/body', 'perf/peak', 'perf/hyrox', 'settings']) {
+  for (const h of ['home', 'records', 'records/cross', 'records/peak', 'stats', 'challenge', 'perf/lift', 'perf/tempo', 'perf/body', 'perf/peak', 'perf/hyrox', 'settings']) {
     await p.evaluate(x => { location.hash = `#/${x}`; }, h); await p.waitForFunction(x => document.querySelector('#view').children.length && location.hash.endsWith(x), h);
     const r = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, small: [...document.querySelectorAll('button,a,input:not([type=checkbox])')].filter(e => e.offsetParent && !e.closest('.heat,.cal__grid,svg') && Math.max(e.getBoundingClientRect().height, parseFloat(getComputedStyle(e, '::after').minHeight) || 0) < 40 && !e.classList.contains('brand')).map(e => e.outerHTML.slice(0, 80)), out: [...document.querySelectorAll('.view *')].filter(e => !e.closest('.chart,.heat,.scroller') && e.getBoundingClientRect().right > innerWidth + 1).length, img: document.querySelectorAll('.view img').length }));
     assert.deepEqual({ h, ...r }, { h, over: 0, small: [], out: 0, img: 0 });

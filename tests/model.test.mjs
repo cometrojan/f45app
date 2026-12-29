@@ -106,3 +106,18 @@ test('새 목록(병행 운동·일일 체크)도 병합되고, 옛 백업도 �
   b.daily = [{ id: 'day-2026-12-01', date: '2026-12-01', done: ['x', 'y'], updatedAt: '2' }];
   assert.equal(a.cross[0].kind, 'other'); assert.deepEqual(a.daily[0].done, ['x']); assert.deepEqual(M.merge(a, b).daily[0].done, ['x', 'y']); assert.equal(M.merge(b, a).cross.length, 1); assert.deepEqual(b.profile.routines, []);
 });
+test('PEAK500: 티어 경계·완주 시간·셔틀 분리', () => {
+  const full = (v, remain) => ({ stations: { bike: v, devils: v, ski: v, shuttle: v, row: v }, remain });
+  assert.deepEqual([299, 300, 399, 400, 449, 450, 499, 500].map(total => M.peakScore({ total }).tier), ['Competitor', 'Intermediate', 'Intermediate', 'Advanced', 'Advanced', 'Pro', 'Pro', 'Elite']);
+  assert.deepEqual(M.peakScore(full(100, 200)), { points: 500, full: true, remain: 200, tier: 'Elite' }); assert.equal(M.peakScore(full(99, 200)).remain, 0); // 못 채우면 시간은 점수가 아니다
+  assert.ok(M.peakCompare(M.peakScore(full(100, 200)), M.peakScore(full(100, 90))) > 0); assert.equal(M.peakNext(M.peakScore({ total: 342 })).left, 58); assert.equal(M.peakNext(M.peakScore({ total: 500 })), null);
+  assert.deepEqual([M.shuttleSplit(62), M.shuttleSplit(15), M.shuttleSplit(100)], [{ runs: 20, thrusters: 42 }, { runs: 15, thrusters: 0 }, { runs: 20, thrusters: 80 }]);
+  assert.equal(M.peakTotal({ stations: { bike: 100, devils: 78, ski: 91, shuttle: 70, row: 100 } }), 439); // 공식 예시
+});
+test('PEAK500: 옛 이름에서 부문을 읽고, 부문·규격별로 묶는다', () => {
+  assert.deepEqual(['Men Open Single (Classic)', "Men's Double Beginner", 'Mixed Double', 'Women Pairs Open', '우리끼리'].map(name => M.peakKey({ name })), ['men-single|classic', 'men-pair|open', 'mixed-pair|', 'women-pair|open', '이름|우리끼리']);
+  const g = M.peakGroups([{ name: 'Men Open Single (Classic)', total: 342, date: '2026-12-29', dateUnknown: true }, { cat: 'men-single', level: 'classic', total: 360, date: '2026-10-01' }, { cat: 'men-single', level: 'classic', total: 350, date: '2026-11-01' }, { cat: 'men-single', level: 'classic', plan: true, total: 400, date: '2027-03-01' }, { cat: 'men-single', level: 'open', total: 390, date: '2026-01-01' }]);
+  assert.equal(g.length, 2); assert.deepEqual([g[0].results.map(r => r.total), g[0].best.total, g[0].plan.total, g[0].label], [[350, 360, 342], 360, 400, '남자 싱글 · Classic']);
+  assert.equal(M.peakWeak({ stations: { ski: 66, row: 71 } }), null); assert.deepEqual(M.peakWeak({ stations: { bike: 80, devils: 68, ski: 62, shuttle: 62, row: 70 } }), { names: ['스키 에르그', '셔틀 + 쓰러스터'], left: 38 });
+  assert.match(M.peakSpec('mixed-pair', 'open'), /남 9kg×2 · 15kg, 여 4kg×2 · 10kg/);
+});

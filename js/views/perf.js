@@ -1,6 +1,7 @@
 import * as M from '../model.js';
 import * as store from '../store.js';
 import { trend } from '../charts.js';
+import { peakView } from './peak.js';
 import { h, btn, confirmSheet, empty, field, fmtDate, icon, input, num, numInput, section, seg, sheet, split, stat, stepper, toast, toggle } from '../ui.js';
 
 export const title = '퍼포먼스';
@@ -11,7 +12,7 @@ const today = () => M.toKey(new Date());
 
 export function render([tab = 'lift'], redraw) {
   const nav = h('nav', { class: 'seg', 'aria-label': '퍼포먼스 메뉴' }, TABS.map(([k, t]) => h('a', { class: 'seg__opt', href: `#/perf/${k}`, 'aria-pressed': String(k === tab), 'aria-current': k === tab ? 'page' : null }, t)));
-  return [nav, ({ lift, tempo, body, peak, hyrox }[tab] || lift)(redraw)];
+  return [nav, ({ lift, tempo, body, peak: peakView, hyrox }[tab] || lift)(redraw)];
 }
 const delBtn = (list, rec, label) => rec && btn('삭제', e => { e.target.closest('dialog').close(); confirmSheet('삭제', `${label} 기록을 지울까요?`, '삭제', () => store.remove(list, rec.id)); }, 'btn--danger');
 
@@ -78,23 +79,6 @@ function editBody(r) {
   sheet('인바디 기록', () => [field('측정일', date), h('div', { class: 'grid-2' }, f.map(([, l, e]) => field(l, e)))], close => [delBtn('inbody', r, '인바디'), btn('저장', () => {
     const v = Object.fromEntries(f.map(([k, , e]) => [k, num(e)])); if (!M.isDate(date.value) || Object.values(v).every(x => x == null)) { toast('측정일과 값을 하나 이상 넣어 주세요'); return; }
     store.put('inbody', { ...r, ...v, id: r?.id || M.uid('b'), date: date.value }); close();
-  }, 'btn--primary')]);
-}
-
-// ── PEAK 500 ──
-function peak() {
-  const all = [...store.get().peak].sort((a, b) => M.peakTotal(b) - M.peakTotal(a));
-  return [btn('PEAK 500 기록·목표 추가', () => editPeak(null), 'btn--primary big', 'plus'), all.length ? all.map(r => h('div', { class: 'card' },
-    h('div', { class: 'card__label' }, h('span', {}, r.name), h('span', {}, r.plan ? '목표' : when(r))), h('div', { class: 'card__value' }, String(M.peakTotal(r)), h('span', { class: 'stat__unit' }, '점')), r.note && h('div', { class: 'card__sub' }, r.note),
-    h('table', { class: 'table' }, h('tbody', {}, M.PEAK_STATIONS.filter(([k]) => r.stations?.[k] != null).map(([k, l, u]) => h('tr', {}, h('td', {}, l), h('td', {}, h('b', {}, String(r.stations[k])), ` ${u}`))))), btn('편집', () => editPeak(r), '', 'edit'))) : empty('PEAK 500 기록이 없습니다.')];
-}
-function editPeak(r) {
-  const name = input({ value: r?.name || '', placeholder: 'Men Open Single', maxlength: 40 }), date = input({ type: 'date', value: r?.date || today() }), sum = h('b', { 'aria-live': 'polite' }), note = input({ value: r?.note || '', maxlength: 200 }), f = M.PEAK_STATIONS.map(([k, l, u]) => [k, `${l} (${u})`, numInput(r?.stations?.[k], { min: 0, step: 1, oninput: () => calc() })]);
-  let plan = !!r?.plan; const vals = () => Object.fromEntries(f.map(([k, , e]) => [k, num(e)]).filter(x => x[1] != null)), full = () => Object.keys(vals()).length === f.length;
-  const cur = () => ({ stations: vals(), ...(!full() && r?.total != null && { total: r.total }) }), calc = () => { sum.textContent = `합계 ${M.peakTotal(cur())}점`; }; calc();
-  sheet('PEAK 500', () => [field('부문', name), field('날짜', date), h('div', { class: 'grid-2' }, f.map(([, l, e]) => field(l, e))), sum, h('label', { class: 'row toggle' }, h('span', { class: 'grow' }, '목표로 저장 (시뮬레이션)'), h('input', { class: 'switch', type: 'checkbox', checked: plan, onchange: e => { plan = e.target.checked; } })), field('메모', note)], close => [delBtn('peak', r, r?.name), btn('저장', () => {
-    if (!name.value.trim() || !M.isDate(date.value) || !Object.keys(vals()).length) { toast('부문, 날짜, 점수를 확인해 주세요'); return; }
-    const { total, ...rest } = r || {}; store.put('peak', { ...rest, ...cur(), id: r?.id || M.uid('p'), name: name.value.trim(), date: date.value, dateUnknown: !!r?.dateUnknown && date.value === r.date, plan, note: note.value.trim() }); close();
   }, 'btn--primary')]);
 }
 

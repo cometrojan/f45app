@@ -2,6 +2,7 @@ import * as M from '../model.js';
 import * as store from '../store.js';
 import { h, btn, chips, dot, empty, icon, iconBtn, input, section, typeTag, fmtDate } from '../ui.js';
 import { crossView } from './cross.js';
+import { peakView } from './peak.js';
 import { editSession } from './session.js';
 
 export const title = '기록';
@@ -16,10 +17,11 @@ export function sessionItem(s, all, showDate = true) {
     h('span', { class: 'item__side' }, typeTag(s.type))));
 }
 
-const subnav = cur => h('nav', { class: 'seg', 'aria-label': '기록 종류' }, [['', 'F45 출석'], ['cross', '병행 운동']].map(([k, t]) => h('a', { class: 'seg__opt', href: `#/records${k && '/' + k}`, 'aria-current': k === cur ? 'page' : null }, t)));
+const subnav = cur => h('nav', { class: 'seg', 'aria-label': '기록 종류' }, [['', 'F45 출석'], ['cross', '병행 운동'], ['peak', 'PEAK500']].map(([k, t]) => h('a', { class: 'seg__opt', href: `#/records${k && '/' + k}`, 'aria-current': k === cur ? 'page' : null }, t)));
 
 export function render([sub = ''], redraw) {
   if (sub === 'cross') return [subnav('cross'), crossView()];
+  if (sub === 'peak') return [subnav('peak'), peakView()];
   const { sessions } = store.get(), today = M.toKey(new Date());
   const upto = sessions.filter(s => s.date <= today), last = upto[upto.length - 1]?.date || today;
   st.month ??= (M.diffDays(last, today) > 40 ? last : today).slice(0, 7);

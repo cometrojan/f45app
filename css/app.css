@@ -73,5 +73,7 @@ body { word-break: keep-all; overflow-wrap: anywhere; }
 .splitbtn { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; }
 .splitbtn > .split { flex: 1; }
 .station > .splitbtn { grid-area: split; }
+.peaks { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
+.peaks .score { grid-template-columns: 7.5em 1fr 2.4em; }
 .badge--bw, .split__part { font-family: inherit; }
 .card__sub .icon { width: 16px; height: 16px; }
