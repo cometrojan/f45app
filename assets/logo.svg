@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 166 40" width="166" height="40" role="img" aria-label="F-LOG">
+  <style>
+    .fl-plate { fill: var(--surface, #14181e); stroke: var(--line-strong, #414e61); }
+    .fl-ink { fill: var(--text, #f2f5f8); }
+    .fl-accent { fill: var(--accent, #d4ff33); }
+    @media (prefers-color-scheme: light) {
+      .fl-plate { fill: var(--surface, #ffffff); stroke: var(--line-strong, #9aa4b2); }
+      .fl-ink { fill: var(--text, #10141a); }
+      .fl-accent { fill: var(--accent, #12161c); }
+    }
+  </style>
+
+  <!-- Chamfered Studio Station Plate Emblem -->
+  <path class="fl-plate" stroke-width="1.5" d="M8 3H36V31L30 37H2V9Z" />
+  <path class="fl-ink" d="M10 10H29V14.5H14.8V18.2H24.5V22.4H14.8V30H10Z" />
+  <path class="fl-accent" d="M22.5 25.5H29V28.5L27.5 30H22.5Z" />
+
+  <!-- Custom Geometric Wordmark: F-LOG -->
+  <!-- F -->
+  <path class="fl-ink" d="M48 9H65V13.5H52.5V18H62.5V22.2H52.5V31H48Z" />
+  <!-- Hyphen / Timer Dash -->
+  <path class="fl-accent" d="M71.5 18H81L79.5 22.2H70Z" />
+  <!-- L -->
+  <path class="fl-ink" d="M87 9H91.5V26.5H104V31H87Z" />
+  <!-- O -->
+  <path class="fl-ink" fill-rule="evenodd" d="M113 9H127L131 13V27L127 31H113L109 27V13ZM115.2 13.5H124.8L126.5 15.2V24.8L124.8 26.5H115.2L113.5 24.8V15.2Z" />
+  <!-- G -->
+  <path class="fl-ink" d="M141 9H159V13.5H143.2L141.5 15.2V24.8L143.2 26.5H153.8L155.5 24.8V22.5H149V18.5H160V27L156 31H141L137 27V13Z" />
+</svg>

@@ -1,0 +1,72 @@
+/* 개발자 쪽 배치 보조. 색은 tokens.css만 쓴다. */
+h1, h2, h3, p { margin: 0; }
+h2 { font: inherit; }
+body { word-break: keep-all; overflow-wrap: anywhere; }
+.section__head, .card__label, .field__label { text-transform: none; }
+.view { outline: none; }
+.icon { width: 20px; height: 20px; }
+.brand { display: flex; border-radius: var(--radius-sm); }
+.fl-plate { fill: var(--surface); stroke: var(--line-strong); }
+.fl-ink { fill: var(--text); }
+.fl-accent { fill: var(--accent); }
+.topbar .btn--icon { background: transparent; border-color: transparent; color: var(--text-dim); }
+.topbar .btn--icon[data-state="busy"] { color: var(--accent); }
+.topbar .btn--icon[data-state="error"] { color: var(--danger); }
+.topbar .btn--icon[aria-current="page"] { color: var(--accent); }
+.hint { display: block; font-size: .75rem; font-weight: 500; color: var(--text-dim); line-height: 1.45; }
+.dim { color: var(--text-dim); }
+.wrap { flex-wrap: wrap; }
+.between { justify-content: space-between; }
+.grow { flex: 1 1 0; }
+.section__head .linkbtn { margin: -10px 0; }
+.big { min-height: 56px; width: 100%; font-size: 1.0625rem; }
+.toggle { min-height: var(--tap); }
+.notice > .icon { margin-top: 1px; }
+.notice ul { margin: 0; padding-left: 1.1em; }
+.notice .stack { gap: var(--space-2); flex: 1; }
+.linkbtn { border: 0; background: none; padding: var(--space-2) 0; min-height: 44px; color: var(--text); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.sheet__foot .btn { flex: 1; }
+#toasts { position: relative; z-index: 60; }
+.sheet .toast { position: static; transform: none; }
+.scroller { display: flex; gap: var(--space-2); overflow-x: auto; padding-bottom: 2px; }
+.scroller > * { flex: 0 0 auto; }
+.hbar { display: grid; grid-template-columns: 6.8em 1fr 2.6em; align-items: center; gap: var(--space-2); font-size: .8125rem; font-weight: 600; }
+.hbar > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hbar > :last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.share { display: flex; gap: 2px; height: 28px; }
+.share__part { min-width: 2px; border-radius: 4px; display: flex; align-items: center; padding: 0 var(--space-2); font-size: .75rem; font-weight: 800; color: var(--bg); flex: var(--v) 0 0; }
+.share__part[data-type="strength"], .key[data-type="strength"] { background: var(--strength); }
+.share__part[data-type="cardio"], .key[data-type="cardio"] { background: var(--cardio); }
+.share__part[data-type="hybrid"], .key[data-type="hybrid"] { background: var(--hybrid); }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .m-strength { fill: var(--strength); } .chart .m-cardio { fill: var(--cardio); } .chart .m-hybrid { fill: var(--hybrid); }
+.chart .hit { fill: transparent; outline: none; }
+.chart .hit:hover, .chart .hit:focus-visible { fill: var(--accent-soft); }
+.chart .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .pt { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.chart .goal { stroke: var(--text-dim); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.chart text.strong { fill: var(--text); font-weight: 800; }
+.tip { position: fixed; z-index: 70; pointer-events: none; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow); font-size: .75rem; font-weight: 600; }
+.tip b { font-size: .875rem; }
+.tip .key { display: inline-block; width: 12px; height: 3px; margin-right: 6px; vertical-align: middle; border-radius: 2px; }
+.table { width: 100%; border-collapse: collapse; font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: var(--space-2) var(--space-1); text-align: right; border-bottom: 1px solid var(--line); }
+.table th:first-child, .table td:first-child { text-align: left; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table th { color: var(--text-dim); font-size: .75rem; }
+.score { display: grid; grid-template-columns: 6em 1fr 4.6em; gap: var(--space-2); align-items: center; font-size: .875rem; font-weight: 600; }
+.score > :last-child { text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.weeks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+.wk { display: grid; gap: 2px; justify-items: center; padding: var(--space-2) var(--space-1); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); font-size: .6875rem; font-weight: 700; color: var(--text-dim); }
+.wk b { font-family: var(--font-num); font-size: 1rem; color: var(--text); }
+.wk[data-full] { border-color: var(--ok-line); background: var(--ok-soft); }
+.wk[data-now] { box-shadow: inset 0 0 0 1px var(--accent); border-color: var(--accent); }
+.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-3); }
+.steps li { padding-left: var(--space-4); border-left: 3px solid var(--line-strong); }
+.steps li[data-state="now"] { border-color: var(--accent); }
+.steps li[data-state="done"] { opacity: .6; }
+.timer__ring[data-run] { border-color: var(--accent); }
+.pasted { font-family: var(--font-num); font-size: .8125rem; }
+.icon-ok { color: var(--ok); } .icon-warn { color: var(--warn); }
+[hidden] { display: none !important; }
+.empty .btn svg { width: 20px; height: 20px; } /* 빈 상태 일러스트 크기가 버튼 아이콘에 번지지 않게 */

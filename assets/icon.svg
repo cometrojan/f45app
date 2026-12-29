@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="F-LOG 앱 아이콘">
+  <!-- Full-bleed Matte Turf Background (Safe for Maskable Icons) -->
+  <rect width="512" height="512" fill="#0b0d10" />
+
+  <!-- Subtle Structural Timing-Board Framing Lines (Bleed Zone) -->
+  <g stroke="#1a2028" stroke-width="2" fill="none">
+    <line x1="0" y1="64" x2="512" y2="64" />
+    <line x1="0" y1="448" x2="512" y2="448" />
+    <line x1="64" y1="0" x2="64" y2="512" />
+    <line x1="448" y1="0" x2="448" y2="512" />
+  </g>
+
+  <!-- Core Emblem Strictly Inside 80% Maskable Safe Zone (center 256,256; r=204.8; bounds ~104..408) -->
+  <!-- Chamfered Powder-Coated Station Plate -->
+  <path d="M148 104H408V364L364 408H104V148Z" fill="#14181e" stroke="#2d3643" stroke-width="6" stroke-linejoin="miter" />
+
+  <!-- Top-Right Timer Corner Index -->
+  <path d="M364 104H408V148H392V120H364Z" fill="#d4ff33" />
+
+  <!-- Bold Stencil Geometric 'F' Monogram -->
+  <path d="M164 156H348V206H216V238H310V284H216V356H164Z" fill="#f2f5f8" />
+
+  <!-- High-Visibility Volt Timer Bar -->
+  <path d="M248 312H348V342L334 356H248Z" fill="#d4ff33" />
+
+  <!-- 3 Modality Status Markers (Square: Strength, Circle: Cardio, Diamond: Hybrid) -->
+  <rect x="248" y="290" width="12" height="12" rx="2" fill="#4d9ff7" />
+  <circle cx="282" cy="296" r="6" fill="#f26d38" />
+  <polygon points="310,289 317,296 310,303 303,296" fill="#da6bb3" />
+</svg>

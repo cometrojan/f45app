@@ -1,0 +1,30 @@
+# 비공개 데이터 저장소(f45-data)에 넣는 파일. 매일 새벽 1시(서울)에 출석을 가져온다.
+name: F45 출석 동기화
+on:
+  schedule: [{ cron: '0 16 * * *' }]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: glofox-sync
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: 'cometrojan/f45app', path: app }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node app/sync/glofox.mjs
+        env:
+          GLOFOX_BRANCH_ID: ${{ secrets.GLOFOX_BRANCH_ID }}
+          GLOFOX_API_KEY: ${{ secrets.GLOFOX_API_KEY }}
+          GLOFOX_API_TOKEN: ${{ secrets.GLOFOX_API_TOKEN }}
+          GLOFOX_USER_ID: ${{ secrets.GLOFOX_USER_ID }}
+          SYNC_FROM: '2026-02-25'
+          DATA_FILE: data.json
+      - run: |
+          git add data.json
+          git diff --cached --quiet && exit 0
+          git -c user.name=f45-sync -c user.email=actions@users.noreply.github.com commit -m "F45 출석 동기화"
+          git pull --rebase && git push

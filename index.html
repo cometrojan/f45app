@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>F-LOG · 운동기록</title>
+<meta name="description" content="F45 출석·챌린지·퍼포먼스 기록장">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/theme.js"></script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a href="#/home" class="brand" aria-label="F-LOG 홈"><svg viewBox="0 0 166 40" width="100" height="24" aria-hidden="true">
+      <path class="fl-plate" stroke-width="1.5" d="M8 3H36V31L30 37H2V9Z" />
+      <path class="fl-ink" d="M10 10H29V14.5H14.8V18.2H24.5V22.4H14.8V30H10Z" />
+      <path class="fl-accent" d="M22.5 25.5H29V28.5L27.5 30H22.5Z" />
+      <path class="fl-ink" d="M48 9H65V13.5H52.5V18H62.5V22.2H52.5V31H48Z" />
+      <path class="fl-accent" d="M71.5 18H81L79.5 22.2H70Z" />
+      <path class="fl-ink" d="M87 9H91.5V26.5H104V31H87Z" />
+      <path class="fl-ink" fill-rule="evenodd" d="M113 9H127L131 13V27L127 31H113L109 27V13ZM115.2 13.5H124.8L126.5 15.2V24.8L124.8 26.5H115.2L113.5 24.8V15.2Z" />
+      <path class="fl-ink" d="M141 9H159V13.5H143.2L141.5 15.2V24.8L143.2 26.5H153.8L155.5 24.8V22.5H149V18.5H160V27L156 31H141L137 27V13Z" />
+    </svg></a>
+    <h1 class="topbar__title" id="title"></h1>
+    <span class="spacer"></span>
+    <button class="btn btn--icon" id="syncBtn" type="button" hidden aria-label="GitHub 동기화"></button>
+    <a class="btn btn--icon" id="gearBtn" href="#/settings" aria-label="설정"></a>
+  </header>
+  <main class="view" id="view" tabindex="-1"></main>
+  <nav class="tabbar" id="tabbar" aria-label="주 메뉴"></nav>
+</div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<noscript>이 앱은 JavaScript가 필요합니다.</noscript>
+</body>
+</html>
