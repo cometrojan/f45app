@@ -79,12 +79,15 @@ export function mergeExternal(data, incoming) {
   const slot = new Map(data.sessions.filter(s => s.time).map(s => [`${s.date} ${s.time}`, s]));
   let added = 0, linked = 0, skipped = 0;
   const sessions = [...data.sessions];
+  // 시간이 빈 기록은 날짜+프로그램으로 짝을 찾는다. 하루 두 번 같은 프로그램일 수 있어 한 건은 한 번만 짝짓는다.
+  const ids = new Set(incoming.map(s => s.id)), key = s => `${s.date} ${(s.program || '').trim().toLowerCase()}`, untimed = new Map();
+  for (const s of data.sessions) if (!s.time && !ids.has(s.id) && !ids.has(s.externalId)) untimed.set(key(s), [...(untimed.get(key(s)) || []), s]);
   for (const s of incoming) {
     if (byId.has(s.id) || data.deleted[s.id] || sessions.some(x => x.externalId === s.id)) { skipped++; continue; }
-    const same = slot.get(`${s.date} ${s.time}`);
+    const same = (s.time && slot.get(`${s.date} ${s.time}`)) || untimed.get(key(s))?.shift();
     if (same) {
       const i = sessions.findIndex(x => x.id === same.id);
-      sessions[i] = { ...same, externalId: s.id, program: same.program || s.program, updatedAt: s.updatedAt };
+      sessions[i] = { ...same, externalId: s.id, time: same.time || s.time, program: same.program || s.program, updatedAt: s.updatedAt };
       linked++;
     } else { sessions.push(s); byId.add(s.id); added++; }
   }

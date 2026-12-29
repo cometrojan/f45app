@@ -19,3 +19,11 @@ test('CSV 내보내기: 따옴표와 수식 무력화, 다시 읽기', () => {
   assert.match(csv, /'=1\+1/);
   const { rows } = parseTable(csv, 's'); assert.equal(rows[0].note, 'a,"b"'); assert.equal(rows[0].type, 'hybrid');
 });
+test('시간이 빈 기록도 다시 가져올 때 중복되지 않는다', () => {
+  const S = (id, date, time, program) => ({ id, date, time, program, type: 'cardio', note: '', updatedAt: '1' }), d = emptyData();
+  d.sessions = [S('a', '2025-09-13', '', 'NOHO'), S('b', '2025-09-13', '', 'NOHO'), S('c', '2025-07-09', '', ''), S('e', '2025-08-04', '', 'Pipeline')];
+  const csv = parseTable(toCSV(d.sessions, TYPES), '2').rows, one = mergeExternal(d, csv); assert.deepEqual([one.added, one.linked, one.data.sessions.length], [0, 4, 4]);
+  const two = mergeExternal(one.data, csv); assert.deepEqual([two.added, two.linked, two.data.sessions.length], [0, 0, 4]);
+  assert.equal(mergeExternal(emptyData(), csv).added, 4); // 하루 두 번은 두 건 그대로
+  const timed = mergeExternal(d, [S('g', '2025-08-04', '19:30', 'pipeline'), S('h', '2025-08-04', '06:30', 'Pipeline')]); assert.deepEqual([timed.linked, timed.added], [1, 1]); assert.equal(timed.data.sessions.find(x => x.id === 'e').time, '19:30');
+});
