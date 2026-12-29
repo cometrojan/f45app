@@ -83,3 +83,14 @@
   - 눌림/상태 전환: `120ms cubic-bezier(0.2, 0, 0, 1)` (`transform: scale(0.97)`)
   - 시트 열림·게이지 채움: `200ms cubic-bezier(0.2, 0, 0, 1)`
 - **저모션 존중**: `@media (prefers-reduced-motion: reduce)` 환경에서는 모든 전환·애니메이션·변형을 즉시 완료(`0.01ms`)로 축소한다.
+
+---
+
+## 6. 확장 컴포넌트 & 아이콘
+
+- **아이콘 8종 추가 (`assets/icons.svg`)**: `i-pill`, `i-dumbbell`, `i-run`, `i-swim`, `i-yoga`, `i-users`, `i-medal`, `i-flame` (24×24, `stroke-width="2"`, `currentColor`).
+- **타이머 위상 링 (`.timer__ring[data-phase]`)**: `down`(`--strength`), `hold`(`--accent`), `up`(`--cardio`), `ready`(중립) 테두리·이중 링·틴트로 주변시야 식별을 돕고, `.timer__phase` 대비 4.5:1 이상과 저모션 즉시 색 전환을 유지한다.
+- **상태 엣지 카드 (`.card[data-state="ok|warn|danger"]`)**: `::after` + `overflow: hidden`으로 모서리 곡률을 유지한 좌측 3px 상태 바를 표시하고 내부 `.bar__fill` 색을 동기화한다.
+- **마일스톤 번호판 (`.milestones` / `.milestone`)**: 6열 고정 그리드로 320px에서도 1줄을 유지하며, `done`(솔리드 채움+아이콘) / `next`(2px 강조 테두리+상단 바) / `locked`(점선 테두리+중립 투명)로 색과 형태를 동시 부호화한다.
+- **더블스 분배 바 (`.split`) & 만점 눈금 (`.bar__cap`)**: `.split__part`는 `--v` 비율(`flex-grow`)과 `me`(`--strength`/`--bg`)·`partner`(`--accent`/`--on-accent`) 고대비 조합을 쓰며, `.bar__cap`은 `--text` 코어 + `--bg` 1px 아웃라인으로 빈 트랙·채움 바 모두에서 시인성을 확보한다.
+- **체크 칩 (`.checks`) · HYROX 종목 (`.station`) · 배지 (`.badge--focus`, `.badge--bw`)**: `.checks .chip`은 44px 터치 높이를 유지하면서 `--ok-soft` 완료 톤으로 8개 밀집 시 피로를 줄인다. `.station`은 2열 그리드로 360px에서 이름·스테퍼를 한 줄에 배치하고 `.split`을 하단 전체 폭으로 둔다. `.badge--focus`는 `::after`로 44×44px 터치 영역을 확보한다.

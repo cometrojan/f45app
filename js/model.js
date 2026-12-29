@@ -20,11 +20,11 @@ export const isTime = s => /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
 export function emptyData() {
   return {
     app: 'f45log', version: 1,
-    profile: { name: '', studio: '', baseline: null, weeklyCap: 5, recoveryHours: 24, shoes: {}, cautions: [], goals: {}, goalEvent: null, roadmap: [], updatedAt: '' },
-    sessions: [], strength: [], inbody: [], peak: [], challenges: [], deleted: {},
+    profile: { name: '', studio: '', baseline: null, weeklyCap: 5, recoveryHours: 24, shoes: {}, cautions: [], goals: {}, goalEvent: null, roadmap: [], routines: [], runTarget: {}, bodyWeight: null, partner: '', updatedAt: '' },
+    sessions: [], strength: [], inbody: [], peak: [], challenges: [], cross: [], daily: [], deleted: {},
   };
 }
-const LISTS = ['sessions', 'strength', 'inbody', 'peak', 'challenges'];
+export const LISTS = ['sessions', 'strength', 'inbody', 'peak', 'challenges', 'cross', 'daily'];
 
 /** 외부에서 온 JSON을 검증해 안전한 형태로 만든다. 못 쓰는 항목은 버리고 개수를 센다. */
 export function normalize(raw) {
@@ -44,6 +44,8 @@ export function normalize(raw) {
         if (!isTime(x.time || '')) x.time = '';
         x.program = String(x.program ?? '');
       }
+      if (k === 'cross' && !KINDS[x.kind]) x.kind = 'other';
+      if (k === 'daily') x.done = Array.isArray(x.done) ? x.done.filter(i => typeof i === 'string') : [];
       out[k].push(x);
     }
   }
@@ -186,7 +188,8 @@ export function scoreChallenge(c, sessions) {
     fat: r1(Math.min(R.fatCap, Math.max(0, fatDrop * R.fatPointPerPct))),
     muscle: r1(Math.max(0, muscleUp * R.musclePointPerKg)),
   };
-  return { weeks, parts, maxAttendance: weeks.reduce((n, w) => n + w.cap, 0), total: r1(Object.values(parts).reduce((a, x) => a + x, 0)), fatCapped: fatDrop * R.fatPointPerPct > R.fatCap };
+  const fatRaw = Math.max(0, fatDrop * R.fatPointPerPct);
+  return { weeks, parts, fatRaw: r1(fatRaw), fatLeft: R.fatPointPerPct > 0 ? Math.max(0, r1((R.fatCap - fatRaw) / R.fatPointPerPct)) : 0, maxAttendance: weeks.reduce((n, w) => n + w.cap, 0), total: r1(Object.values(parts).reduce((a, x) => a + x, 0)), fatCapped: fatDrop * R.fatPointPerPct > R.fatCap };
 }
 export function counterStatus(counter, today, endKey) {
   const done = counter.entries.reduce((n, e) => n + e.n, 0), left = Math.max(0, counter.target - done);
@@ -198,21 +201,69 @@ export function counterStatus(counter, today, endKey) {
 export const PEAK_STATIONS = [['bike', '바이크 에르그', 'cal'], ['devils', '데빌스 프레스 + 런지', 'reps'], ['ski', '스키 에르그', 'cal'], ['shuttle', '셔틀 + 쓰러스터', '점'], ['row', '로잉 에르그', 'cal']];
 /** 스테이션 일부만 남은 과거 기록은 total을 직접 적어 둔다. */
 export const peakTotal = p => p.total ?? PEAK_STATIONS.reduce((n, [k]) => n + (Number(p.stations?.[k]) || 0), 0);
-export const HYROX = [['ski', '스키 에르그 1,000m', 270], ['push', '슬레드 푸시 50m', 150], ['pull', '슬레드 풀 50m', 240], ['burpee', '버피 브로드 점프 80m', 240], ['row', '로잉 1,000m', 280], ['farmers', '파머스 캐리 200m', 120], ['lunge', '샌드백 런지 100m', 270], ['wall', '월볼 100회', 330]];
+/** [키, 이름, 예시 시간(초), Men's Open 규격] */
+export const HYROX = [['ski', '스키 에르그 1,000m', 270, ''], ['push', '슬레드 푸시 50m', 150, '152kg'], ['pull', '슬레드 풀 50m', 240, '103kg'], ['burpee', '버피 브로드 점프 80m', 240, ''], ['row', '로잉 1,000m', 280, ''], ['farmers', '파머스 캐리 200m', 120, '24kg × 2'], ['lunge', '샌드백 런지 100m', 270, '20kg'], ['wall', '월볼 100회', 330, '6kg · 타깃 3.0m']];
+/** 더블스: 러닝은 함께 뛰고 스테이션만 나눈다. 분담(내 몫 %)대로 각자 작업 시간을 더한다. */
+export function hyroxShare(p) {
+  let me = 0, partner = 0;
+  for (const [k, , d] of HYROX) { const sec = p.stations?.[k] ?? d, r = (p.split?.[k] ?? 50) / 100; me += sec * r; partner += sec * (1 - r); }
+  return { me: Math.round(me), partner: Math.round(partner) };
+}
 /** 하이록스 예상 완주 시간(초) = 1km×8 러닝 + 스테이션 8개 + 록스존 이동 */
 export const hyroxTotal = p => p.run * 8 + HYROX.reduce((n, [k, , d]) => n + (p.stations?.[k] ?? d), 0) + p.roxzone;
 export const mmss = s => { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = Math.round(s % 60); return h ? `${h}:${pad(m)}:${pad(x)}` : `${m}:${pad(x)}`; };
 export function bestLifts(list) {
   const m = new Map();
-  for (const r of list) { const p = m.get(r.lift); if (!p || r.weight > p.weight || (r.weight === p.weight && r.reps > p.reps)) m.set(r.lift, r); }
-  return [...m.values()].sort((a, b) => b.weight - a.weight);
+  for (const r of list) { const p = m.get(r.lift); if (!p || loadOf(r) > loadOf(p) || (loadOf(r) === loadOf(p) && r.reps > p.reps)) m.set(r.lift, r); }
+  return [...m.values()].sort((a, b) => loadOf(b) - loadOf(a));
 }
+/** 실제로 든 총 무게. 양손 덤벨은 두 개를 더한다. */
+export const loadOf = r => r.weight * (r.hands === 2 ? 2 : 1);
+/** 체중 대비 비율에 쓸 체중: 최근 인바디가 먼저, 없으면 설정값 */
+export function bodyWeight(data) {
+  const last = data.inbody.filter(r => r.weight > 0).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  return last ? { kg: last.weight, date: last.date } : data.profile.bodyWeight > 0 ? { kg: data.profile.bodyWeight, date: null } : null;
+}
+export const bwPct = (r, kg) => Math.round(loadOf(r) / kg * 100);
 /** 3-1-1-0 같은 템포를 [단계, 초] 목록으로. 순서: 내리기-멈춤-올리기-멈춤 */
 export function tempoPhases(t) {
   const n = t.split('-').map(Number);
   if (n.length !== 4 || n.some(x => !Number.isInteger(x) || x < 0 || x > 20)) return null;
   const p = ['내리기', '아래 멈춤', '올리기', '위 멈춤'].map((k, i) => [k, n[i]]).filter(x => x[1] > 0);
   return p.length ? p : null;
+}
+
+// ── 병행 운동 ─────────────────────────────────────────
+export const KINDS = { run: ['러닝', 'km'], swim: ['수영', 'm'], yoga: ['요가', ''], other: ['기타', ''] };
+/** '17:30' 또는 '17.5'(분)을 초로 */
+export function parseDuration(v) {
+  const t = String(v || '').trim(), m = /^(?:(\d{1,2}):)?(\d{1,3}):([0-5]\d)$/.exec(t);
+  if (m) return Number(m[1] || 0) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+  return /^\d+(\.\d+)?$/.test(t) && Number(t) > 0 ? Math.round(Number(t) * 60) : null;
+}
+/** 러닝 1km당, 수영 100m당 초 */
+export const pace = r => (r.seconds > 0 && r.distance > 0 && (r.kind === 'run' || r.kind === 'swim') ? r.seconds / (r.kind === 'run' ? r.distance : r.distance / 100) : null);
+export function runWarnings(r, t = {}) {
+  if (r.kind !== 'run') return [];
+  const out = [];
+  if (t.cadenceMin && r.cadence && r.cadence < t.cadenceMin) out.push(`케이던스 ${r.cadence}: 보폭이 커져 발목과 무릎에 부담이 갑니다.${t.cadence ? ` 목표는 ${t.cadence}입니다.` : ''}`);
+  if (t.hrHigh && r.hr && r.hr > t.hrHigh) out.push(`평균 심박 ${r.hr}: 회복 조깅 범위(${t.hrLow ? `${t.hrLow}~` : '~'}${t.hrHigh})보다 높습니다.`);
+  return out;
+}
+
+// ── 홈 보조 ───────────────────────────────────────────
+export const ROUTINE_GROUPS = { pre: '운동 전', post: '운동 직후', base: '매일', recovery: '회복' };
+/** 45 → 100 → 이후 100회 단위. 마지막 6개만 보여준다. */
+export function milestones(total) {
+  const list = [45, 100];
+  while (list[list.length - 1] <= total || list.length < 6) list.push(list[list.length - 1] + 100);
+  const next = list.find(n => n > total);
+  return list.filter(n => n <= Math.max(next, 500)).slice(-6).map(n => ({ n, state: n <= total ? 'done' : n === next ? 'next' : 'locked' }));
+}
+/** 회복 게이지: 기준의 75%(24시간이면 18시간)부터 주의, 다 차면 정상 */
+export function recoveryGauge(rec, hours) {
+  const ratio = rec.ready ? 1 : 1 - rec.left / (hours * 3600000);
+  return { ratio, state: ratio >= 1 ? 'ok' : ratio >= 0.75 ? 'warn' : 'danger' };
 }
 
 export function uid(prefix = 'm') { return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`; }

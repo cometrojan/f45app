@@ -54,7 +54,10 @@ export function stepper(value, { min = 0, max = 999, step = 1, label, fmt = Stri
   const go = d => { v = Math.min(max, Math.max(min, v + d)); out.textContent = fmt(v); onchange(v); };
   return h('div', { class: 'stepper', role: 'group', 'aria-label': label }, iconBtn('minus', `${label} 줄이기`, () => go(-step)), out, iconBtn('plus', `${label} 늘리기`, () => go(step)));
 }
-export function bar(v, type) { return h('div', { class: 'bar', 'aria-hidden': 'true' }, h('div', { class: 'bar__fill', 'data-type': type, vars: { '--v': String(Math.min(1, Math.max(0, v))) } })); }
+/** cap(0~1)을 주면 그 위치에 만점 눈금을 그린다. */
+export function bar(v, type, cap) { return h('div', { class: 'bar', 'aria-hidden': 'true' }, h('div', { class: 'bar__fill', 'data-type': type, vars: { '--v': String(Math.min(1, Math.max(0, v))) } }), cap != null && h('div', { class: 'bar__cap', vars: { '--cap': String(cap) } })); }
+/** 둘이 나누는 몫. 0인 쪽은 그리지 않는다. */
+export const split = (me, partner) => h('span', { class: 'split' }, me > 0 && h('span', { class: 'split__part', 'data-who': 'me', vars: { '--v': String(me) } }, `나 ${me}`), me < 100 && h('span', { class: 'split__part', 'data-who': 'partner', vars: { '--v': String(100 - me) } }, `${partner} ${100 - me}`));
 
 /** 아래에서 올라오는 시트. body는 (close) => 노드. */
 export function sheet(title, body, foot) {

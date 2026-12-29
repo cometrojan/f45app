@@ -1,5 +1,5 @@
 // 개인 데이터는 비공개 GitHub 저장소의 data.json 한 파일에 둔다. 코드 저장소(공개)와 분리한다.
-import { emptyData, merge, normalize } from './model.js';
+import { LISTS, emptyData, merge, normalize } from './model.js';
 import * as store from './store.js';
 const CFG = 'f45log.github', API = 'https://api.github.com';
 const FILE = 'data.json';
@@ -17,7 +17,7 @@ async function api(cfg, path, init = {}) {
 }
 export function encode(text) { let b = ''; for (const x of new TextEncoder().encode(text)) b += String.fromCharCode(x); return btoa(b); }
 export function decode(b64) { return new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), c => c.charCodeAt(0))); }
-const canon = d => JSON.stringify({ p: d.profile, x: d.deleted, l: ['sessions', 'strength', 'inbody', 'peak', 'challenges'].map(k => [...d[k]].sort((a, b) => (a.id < b.id ? -1 : 1))) });
+const canon = d => JSON.stringify({ p: d.profile, x: d.deleted, l: LISTS.map(k => [...d[k]].sort((a, b) => (a.id < b.id ? -1 : 1))) });
 
 /** 연결 확인. 공개 저장소면 거절한다(신체 정보가 공개되는 사고 방지). */
 export async function check(cfg) {

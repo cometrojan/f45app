@@ -15,6 +15,7 @@ export function render(_, redraw) {
   st.id = c.id;
   const day = st.day, log = c.log[day] || {}, setLog = p => save({ ...c, log: { ...c.log, [day]: { ...log, ...p } } });
   const n = M.diffDays(c.start, today) + 1, elapsed = Math.min(c.days, Math.max(0, n));
+  const fatScale = Math.max(R.fatCap * 4 / 3, r.fatRaw); // 만점 너머까지 그려야 눈금이 상한선으로 읽힌다
   const line = (label, v, max, extra) => h('div', { class: 'score' }, h('span', {}, label), max ? bar(v / max) : h('span', { class: 'hint' }, extra || ''), h('b', {}, max ? `${v}/${max}` : String(v)));
 
   return [
@@ -23,8 +24,8 @@ export function render(_, redraw) {
       h('div', { class: 'card__value' }, String(r.total), h('span', { class: 'stat__unit' }, '점')), bar(elapsed / c.days), h('div', { class: 'card__sub' }, `${fmtDate(c.start)} ~ ${fmtDate(end)}`)),
     section('점수', h('button', { type: 'button', class: 'linkbtn', onclick: () => edit(c) }, '규칙·정보 수정'), h('div', { class: 'card' },
       line('출석', r.parts.attendance, r.maxAttendance), line('미션', r.parts.mission, c.days * R.missionPoint), line('식단', r.parts.diet, null, '초과 감점 포함'), line('음주', r.parts.alcohol, null, '감점'),
-      line('스페셜', r.parts.special, null, `${c.specials.length}회 참여`), line('체지방', r.parts.fat, R.fatCap), line('골격근', r.parts.muscle, null, `1kg당 ${R.musclePointPerKg}점`)),
-      r.fatCapped && notice('ok', icon('check'), h('span', {}, `체지방 점수는 만점(${R.fatCap}점)입니다. 남은 기간은 골격근량에 집중하세요.`))),
+      line('스페셜', r.parts.special, null, `${c.specials.length}회 참여`), h('div', { class: 'score' }, h('span', {}, '체지방'), R.fatCap > 0 ? bar(r.fatRaw / fatScale, null, R.fatCap / fatScale) : h('span'), h('b', {}, `${r.parts.fat}/${R.fatCap}`)), line('골격근', r.parts.muscle, null, `1kg당 ${R.musclePointPerKg}점`)),
+      R.fatCap > 0 && (r.fatLeft > 0 ? h('p', { class: 'hint' }, `체지방은 ${r.fatLeft}%p 더 줄이면 만점(${R.fatCap}점)입니다. 눈금을 넘긴 감량은 점수가 없으니 그 뒤로는 골격근량에 집중하세요.`) : notice('ok', icon('check'), h('span', {}, `체지방 점수는 만점(${R.fatCap}점)입니다. 남은 기간은 골격근량에 집중하세요.`)))),
     section('주차별 출석', h('span', {}, R.onePerDay ? '하루 1회 인정' : '더블 모두 인정'), h('div', { class: 'weeks' }, r.weeks.map((w, i) => h('div', { class: 'wk', 'data-full': w.points >= w.cap, 'data-now': today >= w.from && today <= w.to }, `${i + 1}주`, h('b', {}, `${w.points}/${w.cap}`), w.count > w.cap ? `실제 ${w.count}` : '\u00a0')))),
     section('일일 체크', null, h('div', { class: 'card' },
       h('div', { class: 'row between' }, iconBtn('left', '전날', () => { if (day > c.start) { st.day = M.addDays(day, -1); redraw(); } }), h('b', {}, `${fmtDate(day)} (${M.DOW[M.dowIndex(day)]})${day === today ? ' · 오늘' : ''}`), iconBtn('right', '다음 날', () => { if (day < end) { st.day = M.addDays(day, 1); redraw(); } })),
@@ -33,7 +34,7 @@ export function render(_, redraw) {
       h('div', { class: 'row between' }, h('span', {}, '음주 감점'), stepper(log.alcohol || 0, { max: 2, label: '음주 감점', fmt: v => (v ? `-${v}` : '0') }, v => setLog({ alcohol: v }))))),
     section('누적 미션', btn('추가', () => addCounter(c), '', 'plus'), c.counters.length ? c.counters.map(k => counterCard(c, k, today, end)) : h('p', { class: 'hint' }, '예: 16kg 케틀벨 스윙 1,500개, 밴드 풀업 500개')),
     section('스페셜 세션', btn('추가', () => addSpecial(c, day), '', 'plus'), c.specials.length ? h('ul', { class: 'list' }, c.specials.map((x, i) => h('li', { class: 'item' }, h('span', { class: 'item__main' }, h('span', { class: 'item__title' }, x.name), h('span', { class: 'item__meta' }, fmtDate(x.date))), iconBtn('trash', `${x.name} 삭제`, () => save({ ...c, specials: c.specials.filter((_, j) => j !== i) }))))) : h('p', { class: 'hint' }, `회당 ${R.specialPoint}점 (등산, 크로스핏, 플라이오메트릭 등)`)),
-    section('인바디 전·후', btn('입력', () => editBody(c), '', 'edit'), h('div', { class: 'grid-2' }, pair('체지방률', c.body.startFat, c.body.endFat, '%'), pair('골격근량', c.body.startMuscle, c.body.endMuscle, 'kg'))),
+    section('인바디 시작 → 현재', btn('입력', () => editBody(c), '', 'edit'), h('div', { class: 'grid-2' }, pair('체지방률', c.body.startFat, c.body.endFat, '%'), pair('골격근량', c.body.startMuscle, c.body.endMuscle, 'kg'))),
     history, btn('새 챌린지', () => edit(null), '', 'plus'),
   ];
 }
@@ -61,7 +62,7 @@ function addSpecial(c, day) {
 }
 function editBody(c) {
   const b = c.body, f = { startFat: numInput(b.startFat), endFat: numInput(b.endFat), startMuscle: numInput(b.startMuscle), endMuscle: numInput(b.endMuscle) };
-  sheet('인바디 전·후', () => [h('div', { class: 'grid-2' }, field('시작 체지방률 (%)', f.startFat), field('종료 체지방률 (%)', f.endFat), field('시작 골격근량 (kg)', f.startMuscle), field('종료 골격근량 (kg)', f.endMuscle))], close => [btn('저장', () => { save({ ...c, body: Object.fromEntries(Object.entries(f).map(([k, e]) => [k, num(e)])) }); close(); }, 'btn--primary')]);
+  sheet('인바디 전·후', () => [h('div', { class: 'grid-2' }, field('시작 체지방률 (%)', f.startFat), field('현재(종료) 체지방률 (%)', f.endFat), field('시작 골격근량 (kg)', f.startMuscle), field('현재(종료) 골격근량 (kg)', f.endMuscle))], close => [btn('저장', () => { save({ ...c, body: Object.fromEntries(Object.entries(f).map(([k, e]) => [k, num(e)])) }); close(); }, 'btn--primary')]);
 }
 function edit(c) {
   const base = c || M.newChallenge(M.addDays(M.weekStart(M.toKey(new Date())), 7)), R = { ...base.rules };

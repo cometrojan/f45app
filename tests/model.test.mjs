@@ -71,3 +71,38 @@ test('PEAK 500 합계와 템포', () => {
   assert.deepEqual(M.tempoPhases('3-1-1-0'), [['내리기', 3], ['아래 멈춤', 1], ['올리기', 1]]);
   assert.equal(M.tempoPhases('0-0-0-0'), null); assert.equal(M.tempoPhases('a-1'), null);
 });
+test('마일스톤: 45·100·…·500, 500을 넘으면 다음 100회까지 6개', () => {
+  assert.deepEqual(M.milestones(424).map(x => `${x.n}${x.state[0]}`), ['45d', '100d', '200d', '300d', '400d', '500n']);
+  assert.deepEqual(M.milestones(10).map(x => `${x.n}${x.state[0]}`), ['45n', '100l', '200l', '300l', '400l', '500l']);
+  assert.deepEqual(M.milestones(500).map(x => `${x.n}${x.state[0]}`), ['100d', '200d', '300d', '400d', '500d', '600n']);
+});
+test('회복 게이지: 18시간 전 위험, 18~24 주의, 이후 정상', () => {
+  const at = h => { const now = new Date(2026, 11, 29, 6, 30); now.setHours(now.getHours() + h); return M.recoveryGauge(M.recovery([S('a', '2026-12-29', '06:30')], now, 24), 24); };
+  assert.deepEqual([at(6), at(18), at(23), at(24), at(40)].map(x => x.state), ['danger', 'warn', 'warn', 'ok', 'ok']); assert.equal(at(6).ratio, 0.25);
+});
+test('체중 대비: 양손 덤벨은 두 개 합, 인바디 체중 우선', () => {
+  const d = M.emptyData(), bench = { id: '1', lift: '벤치', weight: 22.5, hands: 2, reps: null };
+  assert.equal(M.bodyWeight(d), null); d.profile.bodyWeight = 62; assert.equal(M.bwPct(bench, M.bodyWeight(d).kg), 73);
+  d.inbody = [{ date: '2026-12-01', weight: 60 }, { date: '2026-11-01', weight: 70 }]; assert.equal(M.bodyWeight(d).kg, 60);
+  assert.equal(M.bestLifts([{ lift: '벤치', weight: 40 }, bench])[0], bench);
+});
+test('러닝: 시간 해석·페이스·케이던스와 심박 경고', () => {
+  assert.equal(M.parseDuration('17:30'), 1050); assert.equal(M.parseDuration('1:02:03'), 3723); assert.equal(M.parseDuration('18'), 1080); assert.equal(M.parseDuration('17:75'), null); assert.equal(M.parseDuration(''), null);
+  assert.equal(M.pace({ kind: 'run', distance: 3, seconds: 1050 }), 350); assert.equal(M.pace({ kind: 'swim', distance: 1000, seconds: 1500 }), 150); assert.equal(M.pace({ kind: 'yoga', seconds: 60 }), null);
+  const t = { cadence: 180, cadenceMin: 176, hrLow: 124, hrHigh: 144 }, r = { kind: 'run', cadence: 175, hr: 150 };
+  assert.equal(M.runWarnings(r, t).length, 2); assert.equal(M.runWarnings({ ...r, cadence: 176, hr: 144 }, t).length, 0); assert.equal(M.runWarnings(r, {}).length, 0);
+});
+test('HYROX 분담: 두 사람 작업 시간의 합은 스테이션 합과 같다', () => {
+  const p = { run: 330, roxzone: 360, stations: { ski: 300 }, split: { ski: 60, wall: 0 } }, r = M.hyroxShare(p), sum = M.hyroxTotal(p) - 330 * 8 - 360;
+  assert.ok(Math.abs(r.me + r.partner - sum) <= 1); assert.ok(r.partner > r.me);
+});
+test('챌린지: 만점까지 남은 체지방', () => {
+  const c = M.newChallenge('2026-01-05'); c.body = { startFat: 17.2, endFat: 15, startMuscle: null, endMuscle: null };
+  let r = M.scoreChallenge(c, []); assert.deepEqual([r.fatRaw, r.fatLeft, r.parts.fat], [2.2, 0.8, 2.2]);
+  c.body.endFat = 13.2; r = M.scoreChallenge(c, []); assert.deepEqual([r.fatRaw, r.fatLeft, r.parts.fat], [4, 0, 3]);
+});
+test('새 목록(병행 운동·일일 체크)도 병합되고, 옛 백업도 읽힌다', () => {
+  const a = M.normalize({ app: 'f45log', version: 1, cross: [{ id: 'c', date: '2026-12-01', kind: 'zzz' }], daily: [{ id: 'day-2026-12-01', date: '2026-12-01', done: ['x', 3], updatedAt: '1' }] }).data, b = M.normalize({ app: 'f45log', version: 1 }).data;
+  b.daily = [{ id: 'day-2026-12-01', date: '2026-12-01', done: ['x', 'y'], updatedAt: '2' }];
+  assert.equal(a.cross[0].kind, 'other'); assert.deepEqual(a.daily[0].done, ['x']); assert.deepEqual(M.merge(a, b).daily[0].done, ['x', 'y']); assert.equal(M.merge(b, a).cross.length, 1); assert.deepEqual(b.profile.routines, []);
+});

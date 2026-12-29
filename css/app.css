@@ -70,3 +70,8 @@ body { word-break: keep-all; overflow-wrap: anywhere; }
 .icon-ok { color: var(--ok); } .icon-warn { color: var(--warn); }
 [hidden] { display: none !important; }
 .empty .btn svg { width: 20px; height: 20px; } /* 빈 상태 일러스트 크기가 버튼 아이콘에 번지지 않게 */
+.splitbtn { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; }
+.splitbtn > .split { flex: 1; }
+.station > .splitbtn { grid-area: split; }
+.badge--bw, .split__part { font-family: inherit; }
+.card__sub .icon { width: 16px; height: 16px; }

@@ -1,6 +1,7 @@
 import * as M from '../model.js';
 import * as store from '../store.js';
 import { h, btn, chips, dot, empty, icon, iconBtn, input, section, typeTag, fmtDate } from '../ui.js';
+import { crossView } from './cross.js';
 import { editSession } from './session.js';
 
 export const title = '기록';
@@ -15,7 +16,10 @@ export function sessionItem(s, all, showDate = true) {
     h('span', { class: 'item__side' }, typeTag(s.type))));
 }
 
-export function render(_, redraw) {
+const subnav = cur => h('nav', { class: 'seg', 'aria-label': '기록 종류' }, [['', 'F45 출석'], ['cross', '병행 운동']].map(([k, t]) => h('a', { class: 'seg__opt', href: `#/records${k && '/' + k}`, 'aria-current': k === cur ? 'page' : null }, t)));
+
+export function render([sub = ''], redraw) {
+  if (sub === 'cross') return [subnav('cross'), crossView()];
   const { sessions } = store.get(), today = M.toKey(new Date());
   const upto = sessions.filter(s => s.date <= today), last = upto[upto.length - 1]?.date || today;
   st.month ??= (M.diffDays(last, today) > 40 ? last : today).slice(0, 7);
@@ -36,6 +40,7 @@ export function render(_, redraw) {
   if (list.length > st.limit) results.append(btn(`더 보기 (${list.length - st.limit})`, () => { st.limit += 60; redraw(); }));
 
   return [
+    subnav(''),
     h('div', { class: 'cal' }, h('div', { class: 'cal__head' }, iconBtn('left', '이전 달', () => move(-1)), h('span', { 'aria-live': 'polite' }, `${y}년 ${m}월 · ${inMonth.length}회`), iconBtn('right', '다음 달', () => move(1))),
       h('div', { class: 'cal__grid' }, M.DOW.map(d => h('span', { class: 'cal__dow' }, d)), cells),
       h('div', { class: 'legend' }, M.TYPE_KEYS.map(t => h('span', { class: 'legend__item' }, dot(t), M.TYPES[t])))),

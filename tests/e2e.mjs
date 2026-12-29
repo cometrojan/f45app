@@ -4,12 +4,13 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { serve } from '../tools/serve.mjs';
 import { emptyData } from '../js/model.js';
-import { fixture } from './fixture.mjs';
+import { fixture, richFixture } from './fixture.mjs';
 
 const NOW = '2026-12-29T18:40:00', O = { timeout: 45000 };
 let br, srv;
-before(async () => { srv = await serve(); br = await chromium.launch({ channel: 'chrome' }); });
-after(async () => { await br?.close(); srv?.close(); });
+const t0 = Date.now(), lap = m => process.env.E2E_TIME && console.log(`[시간] ${m} ${Date.now() - t0}ms`);
+before(async () => { lap('불러옴'); srv = await serve(); br = await chromium.launch({ channel: 'chrome' }); lap('브라우저'); });
+after(async () => { lap('시험 끝'); await br?.close(); srv?.close(); lap('닫음'); });
 
 async function open({ data = fixture(), hash = '', setup, width = 390, scheme = 'dark', store = {} } = {}) {
   const ctx = await br.newContext({ viewport: { width, height: 844 }, locale: 'ko-KR', timezoneId: 'Asia/Seoul', colorScheme: scheme }), page = await ctx.newPage(), errors = [];
@@ -69,13 +70,46 @@ test('챌린지: 생성·일일 체크·누적 미션·인바디', O, async () =
 test('퍼포먼스: 근력 신기록·템포·인바디·PEAK·HYROX', O, async () => {
   const { page: p, errors, data, done } = await open({ hash: '#/perf' });
   for (const w of ['20', '22.5']) { await p.getByRole('button', { name: '근력 기록 추가' }).click(); await p.locator('dialog input').nth(0).fill('벤치'); await p.locator('dialog input').nth(1).fill(w); await p.locator('dialog').getByRole('button', { name: '저장' }).click(); }
-  await p.getByText('신기록! 20 → 22.5kg').waitFor();
+  await p.getByText('신기록! 20 → 22.5kg').waitFor(); await p.locator('.badge--bw', { hasText: '체중 38%' }).waitFor();
+  await p.getByRole('button', { name: '근력 기록 추가' }).click(); await p.locator('dialog input').nth(0).fill('벤치'); await p.locator('dialog input').nth(1).fill('22.5'); await p.getByRole('switch', { name: /양손/ }).check(); await p.locator('dialog').getByRole('button', { name: '저장' }).click(); await p.locator('.badge--bw', { hasText: '체중 75%' }).waitFor();
   const seg = n => p.locator('nav.seg').getByRole('link', { name: n }).click();
-  await seg('템포'); await p.getByRole('button', { name: '시작' }).click(); await p.locator('.timer__ring[data-run]').waitFor(); await p.getByRole('button', { name: '정지' }).click();
+  await seg('템포'); await p.getByRole('button', { name: '시작' }).waitFor();
+  // 준비 단계는 3초면 지나가므로, 눈으로 잡지 않고 지나간 단계를 모두 적어 순서를 본다
+  await p.evaluate(() => { const r = document.querySelector('.timer__ring'); window.seen = []; new MutationObserver(() => { const k = r.dataset.phase; if (k && k !== window.seen.at(-1)) window.seen.push(k); }).observe(r, { attributes: true, attributeFilter: ['data-phase'] }); });
+  await p.getByRole('button', { name: '시작' }).click(); await p.waitForFunction(() => window.seen.length >= 4, null, { timeout: 20000 }); assert.deepEqual((await p.evaluate(() => window.seen)).slice(0, 4), ['ready', 'down', 'hold', 'up']);
+  await p.getByRole('button', { name: '정지' }).click(); assert.equal(await p.locator('.timer__ring[data-phase]').count(), 0);
   await seg('인바디'); for (const [d, m] of [['2026-10-01', '29.3'], ['2026-12-01', '29.6']]) { await p.getByRole('button', { name: '인바디 기록 추가' }).click(); await p.locator('dialog input').nth(0).fill(d); await p.locator('dialog input').nth(2).fill(m); await p.locator('dialog').getByRole('button', { name: '저장' }).click(); } assert.equal(await p.locator('.chart .pt').count(), 2);
   await seg('PEAK'); await p.getByRole('button', { name: /PEAK 500 기록/ }).click(); const i = p.locator('dialog input'); await i.nth(0).fill('싱글'); for (const [k, v] of [80, 68, 62, 62, 70].entries()) await i.nth(k + 2).fill(String(v)); await p.locator('dialog').getByRole('button', { name: '저장' }).click(); await p.locator('.card__value', { hasText: '342점' }).waitFor();
-  await seg('HYROX'); await p.getByText('D-135').waitFor(); const a = await p.locator('.card__value').last().textContent(); await p.getByRole('button', { name: '1km 러닝 (×8) 줄이기' }).click(); assert.notEqual(await p.locator('.card__value').last().textContent(), a);
-  assert.equal((await data()).strength.length, 2); assert.deepEqual(errors, []); await done();
+  await seg('HYROX'); await p.getByText('D-135').waitFor(); assert.equal(await p.locator('.split').count(), 0); await p.getByRole('button', { name: '더블스' }).click(); await p.getByRole('button', { name: /^스키 에르그.*분담 나 50, 짝꿍 50/ }).click(); await p.locator('dialog').getByRole('button', { name: '60:40' }).click(); await p.locator('dialog').getByRole('button', { name: '적용' }).click(); await p.getByRole('button', { name: /^스키 에르그.*나 60, 짝꿍 40/ }).waitFor(); await p.getByRole('button', { name: '슬레드 푸시 50m 중점 종목' }).click(); assert.deepEqual((await data()).profile.hyroxPlan.focus, ['push']);
+  const a = await p.locator('.card__value').last().textContent(); await p.getByRole('button', { name: '1km 러닝 ×8 줄이기' }).click(); assert.notEqual(await p.locator('.card__value').last().textContent(), a);
+  assert.equal((await data()).strength.length, 3); assert.deepEqual(errors, []); await done();
+});
+test('홈 체크·마일스톤·회복 게이지', O, async () => {
+  const d = fixture(); d.sessions.push({ id: 'z', date: '2026-12-28', time: '20:30', program: 'P', type: 'cardio', updatedAt: '1' });
+  const { page: p, errors, data, done } = await open({ data: d });
+  assert.deepEqual(await p.locator('.milestone').evaluateAll(e => e.map(x => x.textContent + x.dataset.state[0])), ['45d', '100d', '200d', '300d', '400d', '500n']);
+  assert.equal(await p.locator('.card[data-state]').getAttribute('data-state'), 'warn'); await p.getByText('1시간 50분').waitFor();
+  await p.getByRole('button', { name: '단백질' }).click(); await p.getByText('1 / 7').waitFor(); await p.getByRole('button', { name: '폼롤러' }).click(); await p.reload(); await p.getByText('2 / 7').waitFor(); assert.equal(await p.getByRole('button', { name: '단백질' }).getAttribute('aria-pressed'), 'true');
+  await p.getByRole('button', { name: '단백질' }).click(); assert.deepEqual((await data()).daily, [{ ...(await data()).daily[0], id: 'day-2026-12-29', done: ['r5'] }]);
+  assert.deepEqual(errors, []); await done();
+});
+test('병행 운동: 페이스·케이던스 경고·종류 전환·출석 수 불변', O, async () => {
+  const { page: p, errors, data, done } = await open({ hash: '#/records' }); await p.getByRole('link', { name: '병행 운동' }).click();
+  await p.getByRole('button', { name: '병행 운동 추가' }).click(); const g = p.locator('dialog'); await g.getByLabel('시간 (분:초)').fill('17:30'); await g.getByText('페이스 5:50/km').waitFor();
+  await g.getByLabel('케이던스 (spm)').fill('172'); await g.getByText(/케이던스 172/).waitFor(); await g.getByLabel('케이던스 (spm)').fill('180'); assert.equal(await g.locator('.notice--warn').count(), 0); await g.getByRole('button', { name: '저장' }).click(); await p.locator('.item', { hasText: '5:50/km' }).waitFor();
+  await p.getByRole('button', { name: '병행 운동 추가' }).click(); await g.getByRole('button', { name: '수영' }).click(); assert.equal(await g.getByLabel(/거리/).inputValue(), '1000'); assert.equal(await g.getByLabel('케이던스 (spm)').isVisible(), false); await g.getByRole('button', { name: '저장' }).click();
+  const x = await data(); assert.equal(x.cross.length, 2); assert.equal(x.cross[1].cadence, null); await p.evaluate(() => { location.hash = '#/home'; }); await p.locator('.card--hero .card__value', { hasText: '424회' }).waitFor();
+  assert.deepEqual(errors, []); await done();
+});
+test('설정: 항목을 고쳐도 지난 체크가 유지된다', O, async () => {
+  const { page: p, errors, data, done } = await open({ hash: '#/settings' }); const a = p.getByLabel('운동 직후'); await a.fill('단백질\n바나나'); await p.getByRole('button', { name: '저장', exact: true }).click(); await p.getByText('저장했습니다').waitFor();
+  const r = (await data()).profile.routines; assert.equal(r.find(x => x.text === '단백질').id, 'r1'); assert.ok(r.some(x => x.text === '바나나')); assert.ok(!r.some(x => x.text === '전해질')); assert.deepEqual((await data()).profile.runTarget, { cadence: 180, cadenceMin: 176, hrLow: 124, hrHigh: 144 });
+  assert.deepEqual(errors, []); await done();
+});
+test('GitHub 연결 화면: 토큰 주소가 계정과 권한을 미리 채운다', O, async () => {
+  const { page: p, errors, done } = await open({ hash: '#/settings' }); await p.getByRole('button', { name: '저장소 연결' }).click(); await p.getByLabel('비공개 저장소').fill('someone/f45-data');
+  const u = new URL(await p.getByRole('link', { name: /토큰 만들기/ }).getAttribute('href')); assert.equal(u.origin + u.pathname, 'https://github.com/settings/personal-access-tokens/new'); assert.deepEqual([u.searchParams.get('target_name'), u.searchParams.get('contents'), u.searchParams.get('expires_in')], ['someone', 'write', '366']);
+  await p.getByRole('button', { name: '연결', exact: true }).click(); await p.getByText('토큰도 함께 넣어 주세요').waitFor(); assert.deepEqual(errors, []); await done();
 });
 test('GitHub 동기화: 충돌 재시도, 두 기기 병합, 공개 저장소 거절', O, async () => {
   const repo = { file: null, sha: 0, priv: true, conflicts: 1, auth: new Set() };
@@ -100,10 +134,10 @@ test('GitHub 동기화: 충돌 재시도, 두 기기 병합, 공개 저장소 �
   assert.deepEqual(A.errors.filter(e => !/40[49]/.test(e)), []); await A.done(); await B.done();
 });
 for (const [width, scheme] of [[360, 'dark'], [390, 'light'], [1200, 'dark']]) test(`배치: ${width}px ${scheme} 모든 화면에 넘침·오류·주입 없음`, O, async () => {
-  const { page: p, errors, done } = await open({ width, scheme });
-  for (const h of ['home', 'records', 'stats', 'challenge', 'perf/lift', 'perf/tempo', 'perf/body', 'perf/peak', 'perf/hyrox', 'settings']) {
+  const { page: p, errors, done } = await open({ width, scheme, data: richFixture() });
+  for (const h of ['home', 'records', 'records/cross', 'stats', 'challenge', 'perf/lift', 'perf/tempo', 'perf/body', 'perf/peak', 'perf/hyrox', 'settings']) {
     await p.evaluate(x => { location.hash = `#/${x}`; }, h); await p.waitForFunction(x => document.querySelector('#view').children.length && location.hash.endsWith(x), h);
-    const r = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, small: [...document.querySelectorAll('button,a,input:not([type=checkbox])')].filter(e => e.offsetParent && !e.closest('.heat,.cal__grid,svg') && e.getBoundingClientRect().height < 40 && !e.classList.contains('brand')).map(e => e.outerHTML.slice(0, 80)), out: [...document.querySelectorAll('.view *')].filter(e => !e.closest('.chart,.heat,.scroller') && e.getBoundingClientRect().right > innerWidth + 1).length, img: document.querySelectorAll('.view img').length }));
+    const r = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, small: [...document.querySelectorAll('button,a,input:not([type=checkbox])')].filter(e => e.offsetParent && !e.closest('.heat,.cal__grid,svg') && Math.max(e.getBoundingClientRect().height, parseFloat(getComputedStyle(e, '::after').minHeight) || 0) < 40 && !e.classList.contains('brand')).map(e => e.outerHTML.slice(0, 80)), out: [...document.querySelectorAll('.view *')].filter(e => !e.closest('.chart,.heat,.scroller') && e.getBoundingClientRect().right > innerWidth + 1).length, img: document.querySelectorAll('.view img').length }));
     assert.deepEqual({ h, ...r }, { h, over: 0, small: [], out: 0, img: 0 });
   }
   await p.evaluate(() => { location.hash = '#/stats'; }); const hit = p.locator('.chart .hit').last(); await hit.scrollIntoViewIfNeeded(); await hit.hover(); assert.match(await p.locator('.tip').textContent(), /회/); await p.getByRole('button', { name: '표로 보기' }).click(); await p.locator('.table').waitFor();
