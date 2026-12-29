@@ -13,7 +13,7 @@ export function sessionItem(s, all, showDate = true) {
   return h('li', {}, h('button', { type: 'button', class: 'item', onclick: () => editSession(s) },
     h('span', { class: 'item__main' },
       h('span', { class: 'item__title' }, s.program || '프로그램 미기록', s.programUnsure && h('span', { class: 'badge badge--est' }, '이름 불확실'), same > 1 && h('span', { class: 'badge badge--double' }, same > 2 ? '트리플' : '더블')),
-      h('span', { class: 'item__meta' }, showDate && `${fmtDate(s.date, s.date.slice(0, 4) !== String(new Date().getFullYear()))} ${M.DOW[M.dowIndex(s.date)]}`, h('span', {}, s.time || '시간 미기록'), s.dateEstimated && h('span', { class: 'badge badge--est' }, '날짜 추정'), s.timeEstimated && h('span', { class: 'badge badge--est' }, '시간 추정'), s.coach && h('span', {}, `코치 ${s.coach}`), s.note && h('span', {}, s.note))),
+      h('span', { class: 'item__meta' }, showDate && `${fmtDate(s.date, s.date.slice(0, 4) !== String(new Date().getFullYear()))} ${M.DOW[M.dowIndex(s.date)]}`, h('span', {}, s.time || '시간 미기록'), s.dateEstimated && h('span', { class: 'badge badge--est' }, '날짜 추정'), s.timeEstimated && h('span', { class: 'badge badge--est' }, '시간 추정'), s.coach && h('span', { class: 'coach' }, icon('whistle'), `코치 ${s.coach}`), s.note && h('span', {}, s.note))),
     h('span', { class: 'item__side' }, typeTag(s.type))));
 }
 

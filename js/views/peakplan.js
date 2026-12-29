@@ -20,8 +20,8 @@ export function planSheet(best) {
   const draw = () => {
     plan = M.peakStrategy(best.stations, target); const order = M.PEAK_STATIONS.map(([k, name]) => ({ k, name, a: best.stations[k], b: plan.goals[k] })).sort((x, y) => (y.b - y.a) - (x.b - x.a));
     body.replaceChildren(h('div', { class: 'card' }, h('div', { class: 'card__value' }, `${score} → ${target}`, h('span', { class: 'stat__unit' }, `+${target - score}점`)), h('div', { class: 'card__sub' }, `다섯 종목을 지금보다 약 ${Math.max(1, Math.round(plan.faster * 100))}%씩 빠르게 하면 닿습니다`)),
-      ...order.map(({ k, name, a, b }) => { const [now, day, train] = GUIDE[k](a, b, pair); return h('div', { class: 'card' }, h('div', { class: 'card__label' }, h('span', {}, name), h('span', { class: 'badge badge--bw' }, a === 100 ? '만점' : b > a ? `${a} → ${b}` : `${a} 유지`)),
-        a === 100 ? h('p', { class: 'card__sub' }, '100을 채우면 멈추니, 남은 시간은 다음 종목을 위해 쉬세요.') : [h('p', { class: 'card__sub' }, now), h('p', {}, h('b', {}, '당일 '), day), h('p', {}, h('b', {}, '훈련 '), train)]); }),
+      ...order.map(({ k, name, a, b }) => { const [now, day, train] = GUIDE[k](a, b, pair); return h('div', { class: 'plan' }, h('div', { class: 'plan__head' }, h('span', {}, name), h('span', { class: 'plan__gain', 'data-full': a === 100 ? '' : null }, a === 100 ? '만점' : b > a ? `${a} → ${b}` : `${a} 유지`)),
+        a === 100 ? h('p', { class: 'plan__now' }, '100을 채우면 멈추니, 남은 시간은 다음 종목을 위해 쉬세요.') : [h('p', { class: 'plan__now' }, now), h('div', { class: 'plan__row' }, h('b', {}, '당일'), h('span', {}, day)), h('div', { class: 'plan__row' }, h('b', {}, '훈련'), h('span', {}, train))]); }),
       notice('info', icon('shield'), h('span', {}, '무릎이나 발에 통증이 있으면 셔틀과 쓰러스터 훈련량부터 줄이세요.')),
       h('p', { class: 'hint' }, `와트와 페이스는 Concept2 칼로리 공식으로 계산했습니다. 데빌스와 쓰러스터는 동작 하나에 드는 시간을 가정한 추정입니다(데빌스 ${M.PEAK_EST.press}초, 런지 ${M.PEAK_EST.lunge}초, 셔틀 20회 ${M.PEAK_EST.shuttle}초).`));
   };

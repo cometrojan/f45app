@@ -14,7 +14,7 @@ export function render() {
   const d = store.get(), p = d.profile, now = new Date(), today = M.toKey(now);
   if (!d.sessions.length && !p.baseline) {
     if (gh.config()) return [empty('내 기록을 불러오는 중입니다…', btn('다시 시도', () => document.getElementById('syncBtn').click(), '', 'cloud'))];
-    return [empty('내 계정으로 로그인하면 지금까지의 기록이 바로 나옵니다.', btn('로그인', loginSheet, 'btn--primary', 'cloud'),
+    return [empty('내 계정으로 로그인하면 지금까지의 기록이 바로 나옵니다.', btn('로그인', loginSheet, 'btn--primary', 'login'),
       btn('로그인 없이 첫 출석 기록', () => editSession(null, today), '', 'plus'), btn('백업·엑셀 가져오기', () => importSheet(), 'btn--ghost', 'upload'))];
   }
   const total = M.totalCount(d), goal = Math.floor(total / 50) * 50 + 50, wk = M.weekSummary(d.sessions, today);

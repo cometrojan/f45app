@@ -29,7 +29,7 @@ export function loginSheet() {
   close => [btn('로그인', attempt(() => {
     const c = { repo: repo.value.trim(), token: token.value.trim() }; if (REPO.test(c.repo) && c.token) return c;
     msg.replaceChildren(notice('warn', '저장소는 아이디/이름 형식으로, 열쇠도 함께 넣어 주세요.')); return null;
-  }, msg, close), 'btn--primary')]);
+  }, msg, close), 'btn--primary', 'login')]);
 }
 /** QR로 열린 주소(#/login/계정/저장소/열쇠). 남이 보낸 링크로 엉뚱한 저장소에 연결되지 않게 계정을 보여 주고 확인받는다. */
 export function loginFromLink() {
@@ -37,7 +37,7 @@ export function loginFromLink() {
   history.replaceState(null, '', '#/home'); // 열쇠가 주소창과 방문 기록에 남지 않게 바로 지운다
   const cfg = { repo: `${m[1]}/${m[2]}`, token: m[3] }, n = store.get().sessions.length, now = gh.config(), msg = h('div', { 'aria-live': 'polite' });
   sheet('이 기기에서 로그인', () => [h('p', {}, h('b', {}, cfg.repo), ' 계정의 기록을 이 기기에 불러옵니다.'), h('p', { class: 'hint' }, '본인 계정이 맞을 때만 누르세요.'),
-    (n > 0 || (now && now.repo !== cfg.repo)) && notice('warn', icon('shield'), h('span', {}, `이 기기에 있는 출석 ${n}회가 이 계정의 기록과 합쳐집니다.`)), msg], close => [btn('로그인', attempt(() => cfg, msg, close), 'btn--primary', 'check')]);
+    (n > 0 || (now && now.repo !== cfg.repo)) && notice('warn', icon('shield'), h('span', {}, `이 기기에 있는 출석 ${n}회가 이 계정의 기록과 합쳐집니다.`)), msg], close => [btn('로그인', attempt(() => cfg, msg, close), 'btn--primary', 'login')]);
   return true;
 }
 export function shareLogin() {

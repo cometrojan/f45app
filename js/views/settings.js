@@ -29,8 +29,8 @@ export function render(_, redraw) {
   const nG = d.sessions.filter(s => s.source === 'glofox' || s.externalId).length;
   return [
     section('내 계정', null, h('div', { class: 'card' }, cfg ? [h('div', { class: 'row' }, icon('cloud'), h('b', {}, cfg.repo)), h('div', { class: 'card__sub' }, cfg.lastSync ? `마지막 동기화 ${new Date(cfg.lastSync).toLocaleString('ko-KR')}` : '아직 동기화하지 않았습니다'),
-      h('div', { class: 'row' }, btn('지금 동기화', () => document.getElementById('syncBtn').click(), 'btn--primary', 'cloud'), btn('다른 기기 로그인', shareLogin, '', 'users')), btn('로그아웃', () => { gh.setConfig(null); redraw(); toast('이 기기에서 로그아웃했습니다. 기록은 남아 있습니다.'); }, 'btn--ghost')]
-      : [h('p', { class: 'card__sub' }, '로그인하면 지금까지의 기록이 바로 나오고, 휴대폰과 PC에서 함께 쓸 수 있습니다.'), btn('로그인', loginSheet, 'btn--primary', 'cloud')])),
+      h('div', { class: 'row' }, btn('지금 동기화', () => document.getElementById('syncBtn').click(), 'btn--primary', 'cloud'), btn('다른 기기 로그인', shareLogin, '', 'qr')), btn('로그아웃', () => { gh.setConfig(null); redraw(); toast('이 기기에서 로그아웃했습니다. 기록은 남아 있습니다.'); }, 'btn--ghost', 'logout')]
+      : [h('p', { class: 'card__sub' }, '로그인하면 지금까지의 기록이 바로 나오고, 휴대폰과 PC에서 함께 쓸 수 있습니다.'), btn('로그인', loginSheet, 'btn--primary', 'login')])),
     section('F45 - Korea (new) 연동', null, h('div', { class: 'card' }, h('div', { class: 'row' }, icon(nG ? 'check' : 'clock'), h('b', {}, nG ? `앱 출석 ${nG}건 연동됨` : 'API 키 대기 중')),
       h('p', { class: 'card__sub' }, '이 앱은 Glofox 플랫폼입니다. 공식 API 키는 지점 관리자만 신청할 수 있어 다니는 지점의 발급이 필요합니다. 키를 비공개 저장소에 등록하면 매일 출석을 자동으로 가져옵니다. 그 전에는 아래에서 표를 붙여넣어 채울 수 있습니다.'))),
     section('데이터', null, h('div', { class: 'card' }, h('div', { class: 'card__sub' }, `상세 기록 ${d.sessions.length}회 · 이 기기에 저장됨`), btn('가져오기 (백업·엑셀·CSV)', () => importSheet(), '', 'upload'),
