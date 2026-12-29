@@ -17,6 +17,8 @@ npm run test:e2e   # 실제 Chrome으로 화면 검사
 
 엑셀 변환: `python tools/convert_excel.py 기록.xlsx private/seed.json private/profile.json`
 
+F45 앱 화면 녹화·캡처 읽기(윈도우): `python tools/read_captures.py 녹화.mp4 private/rows.json` — 문자 인식은 PC 안에서만 합니다.
+
 ## 여러 기기에서 쓰기
 
 1. GitHub에 **비공개** 저장소를 만듭니다(예: `f45-data`).

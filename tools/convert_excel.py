@@ -20,7 +20,7 @@ TYPE = {"근력": "strength", "유산소": "cardio", "복합": "hybrid", "Hybrid
 ALIAS = {
     "t-10": "T10", "t10": "T10", "doubledown": "Double Down", "double down": "Double Down",
     "fifty fifty": "Fifty Fifty", "fwd": "FWD", "goat": "GOAT", "mvp": "MVP", "noho": "NOHO",
-    "apex": "APEX", "mkatz": "Mkatz", "socal": "SoCal", "loyals": "Royals", "angrybird": "Angry Birds",
+    "apex": "APEX", "mkatz": "Mkatz", "socal": "SoCal", "angrybird": "Angry Birds",
 }
 # 유형이 비어 있을 때의 추정 규칙. f45.md 4.2의 분류를 우선하고, 없으면 요일 편성을 따른다.
 MD_TYPE = {
@@ -114,7 +114,7 @@ def main(src, dst, extra=None):
 
     out, stamp = [], "2026-02-24T00:00:00.000Z"
     # 나중에 별칭을 고친 이름. 이미 가져간 기기에서도 새 이름이 이기도록 수정 시각을 올린다.
-    renamed, restamp = {"loyals", "angrybird"}, "2026-12-29T00:00:00.000Z"
+    renamed, restamp = {"loyals", "angrybird"}, "2026-12-29T08:00:00.000Z"
     for x in rows:
         if x["typ"]:
             t, src_t = TYPE[x["typ"]], "record"
