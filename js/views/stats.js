@@ -1,8 +1,9 @@
 import * as M from '../model.js';
 import * as store from '../store.js';
 import { hbars, heat, legend, monthBars, shareBar } from '../charts.js';
-import { h, chips, empty, section, stat } from '../ui.js';
+import { h, chips, empty, prog, section, stat } from '../ui.js';
 import { gapNotice } from './home.js';
+import { typeFor } from './session.js';
 
 export const title = '통계';
 const st = { range: 'all', table: false };
@@ -34,7 +35,7 @@ export function render(_, redraw) {
     section('유형 비율', null, card(shareBar(types, list.length), h('div', { class: 'legend' }, types.map(([t, n]) => h('span', { class: 'legend__item' }, h('span', { class: 'dot', 'data-type': t }), `${M.TYPES[t]} ${n}회`))), est > 0 && h('p', { class: 'hint' }, `${est}회는 유형이 비어 있어 같은 프로그램이나 요일 편성으로 추정했습니다.`))),
     section('시간대', null, card(hbars(byslot), timed.length < list.length && h('p', { class: 'hint' }, `시간이 없는 ${list.length - timed.length}회 제외`))),
     section('요일', null, card(hbars(dows))),
-    section('많이 한 프로그램', null, card(hbars(M.countBy(list, s => s.program).slice(0, 10)))),
+    section('많이 한 프로그램', null, card(hbars(M.countBy(list, s => s.program).slice(0, 10), k => prog(k, typeFor(list, k, today), true)))),
     coached.length > 0 && section('함께한 코치', null, card(hbars(M.countCoaches(coached).slice(0, 10)), coached.length < list.length && h('p', { class: 'hint' }, `코치가 적힌 ${coached.length}회 기준. 둘이 진행한 수업은 두 명 모두 셉니다.`))),
     section('1년 히트맵', h('span', {}, `${end.slice(2).replaceAll('-', '.')}까지`), card(heat(cells), h('div', { class: 'legend' }, [['0', '없음'], ['1', '1회'], ['2', '2회'], ['3', '3회 이상']].map(([l, t]) => h('span', { class: 'legend__item' }, h('span', { class: 'heat__cell', 'data-level': l }), t))))),
   ];

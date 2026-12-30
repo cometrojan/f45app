@@ -1,7 +1,8 @@
 import * as M from '../model.js';
 import * as store from '../store.js';
-import { h, btn, chips, dot, empty, icon, iconBtn, input, section, typeTag, fmtDate } from '../ui.js';
+import { h, btn, chips, dot, empty, icon, iconBtn, input, prog, section, typeTag, fmtDate } from '../ui.js';
 import { crossView } from './cross.js';
+import { movesView } from './moves.js';
 import { peakView } from './peak.js';
 import { editSession } from './session.js';
 
@@ -10,18 +11,19 @@ const st = { month: null, day: null, type: 'all', q: '', limit: 40 };
 
 export function sessionItem(s, all, showDate = true) {
   const same = all.filter(x => x.date === s.date).length;
-  return h('li', {}, h('button', { type: 'button', class: 'item', onclick: () => editSession(s) },
+  return h('li', {}, h('button', { type: 'button', class: 'item', onclick: () => editSession(s) }, prog(s.program, s.type),
     h('span', { class: 'item__main' },
       h('span', { class: 'item__title' }, s.program || '프로그램 미기록', s.programUnsure && h('span', { class: 'badge badge--est' }, '이름 불확실'), same > 1 && h('span', { class: 'badge badge--double' }, same > 2 ? '트리플' : '더블')),
       h('span', { class: 'item__meta' }, showDate && `${fmtDate(s.date, s.date.slice(0, 4) !== String(new Date().getFullYear()))} ${M.DOW[M.dowIndex(s.date)]}`, h('span', {}, s.time || '시간 미기록'), s.dateEstimated && h('span', { class: 'badge badge--est' }, '날짜 추정'), s.timeEstimated && h('span', { class: 'badge badge--est' }, '시간 추정'), s.coach && h('span', { class: 'coach' }, icon('whistle'), `코치 ${s.coach}`), s.note && h('span', {}, s.note))),
     h('span', { class: 'item__side' }, typeTag(s.type))));
 }
 
-const subnav = cur => h('nav', { class: 'seg', 'aria-label': '기록 종류' }, [['', 'F45 출석'], ['cross', '병행 운동'], ['peak', 'PEAK500']].map(([k, t]) => h('a', { class: 'seg__opt', href: `#/records${k && '/' + k}`, 'aria-current': k === cur ? 'page' : null }, t)));
+const subnav = cur => h('nav', { class: 'seg', 'aria-label': '기록 종류' }, [['', 'F45 출석'], ['cross', '병행 운동'], ['peak', 'PEAK500'], ['moves', '동작 사전']].map(([k, t]) => h('a', { class: 'seg__opt', href: `#/records${k && '/' + k}`, 'aria-current': k === cur ? 'page' : null }, t)));
 
 export function render([sub = ''], redraw) {
   if (sub === 'cross') return [subnav('cross'), crossView()];
   if (sub === 'peak') return [subnav('peak'), peakView()];
+  if (sub === 'moves') return [subnav('moves'), movesView()];
   const { sessions } = store.get(), today = M.toKey(new Date());
   const upto = sessions.filter(s => s.date <= today), last = upto[upto.length - 1]?.date || today;
   st.month ??= (M.diffDays(last, today) > 40 ? last : today).slice(0, 7);

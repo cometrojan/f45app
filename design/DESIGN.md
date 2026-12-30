@@ -88,9 +88,17 @@
 
 ## 6. 확장 컴포넌트 & 아이콘
 
-- **아이콘 8종 추가 (`assets/icons.svg`)**: `i-pill`, `i-dumbbell`, `i-run`, `i-swim`, `i-yoga`, `i-users`, `i-medal`, `i-flame` (24×24, `stroke-width="2"`, `currentColor`).
+- **아이콘 확장 (`assets/icons.svg`, 24×24, `stroke-width="2"`, `currentColor`)**:
+  - 보충제·활동·더블스·마일스톤 (8종): `i-pill`, `i-dumbbell`, `i-run`, `i-swim`, `i-yoga`, `i-users`, `i-medal`, `i-flame`
+  - 인증·코치·작전 (5종): `i-login`, `i-logout`, `i-qr`, `i-whistle`, `i-target`
+  - 동작 사전·분류 (7종): `i-book`, `i-squat`, `i-push`, `i-pull`, `i-core`, `i-fullbody`, `i-heart`
+- **프로그램 아이콘 스프라이트 (`assets/programs.svg`)**: 80종 F45 프로그램 전용 기하 심볼(`#p-<slug>`). 공식 로고를 복제하지 않고 24×24 / `stroke-width="2"` / `currentColor` 단색 선 아이콘으로 통일하며, `.prog` 타일(`40×40`, `--sm: 28×28`)의 `data-type` 토큰 컬러로 근력·유산소·하이브리드를 구분한다.
 - **타이머 위상 링 (`.timer__ring[data-phase]`)**: `down`(`--strength`), `hold`(`--accent`), `up`(`--cardio`), `ready`(중립) 테두리·이중 링·틴트로 주변시야 식별을 돕고, `.timer__phase` 대비 4.5:1 이상과 저모션 즉시 색 전환을 유지한다.
 - **상태 엣지 카드 (`.card[data-state="ok|warn|danger"]`)**: `::after` + `overflow: hidden`으로 모서리 곡률을 유지한 좌측 3px 상태 바를 표시하고 내부 `.bar__fill` 색을 동기화한다.
 - **마일스톤 번호판 (`.milestones` / `.milestone`)**: 6열 고정 그리드로 320px에서도 1줄을 유지하며, `done`(솔리드 채움+아이콘) / `next`(2px 강조 테두리+상단 바) / `locked`(점선 테두리+중립 투명)로 색과 형태를 동시 부호화한다.
 - **더블스 분배 바 (`.split`) & 만점 눈금 (`.bar__cap`)**: `.split__part`는 `--v` 비율(`flex-grow`)과 `me`(`--strength`/`--bg`)·`partner`(`--accent`/`--on-accent`) 고대비 조합을 쓰며, `.bar__cap`은 `--text` 코어 + `--bg` 1px 아웃라인으로 빈 트랙·채움 바 모두에서 시인성을 확보한다.
 - **체크 칩 (`.checks`) · HYROX 종목 (`.station`) · 배지 (`.badge--focus`, `.badge--bw`)**: `.checks .chip`은 44px 터치 높이를 유지하면서 `--ok-soft` 완료 톤으로 8개 밀집 시 피로를 줄인다. `.station`은 2열 그리드로 360px에서 이름·스테퍼를 한 줄에 배치하고 `.split`을 하단 전체 폭으로 둔다. `.badge--focus`는 `::after`로 44×44px 터치 영역을 확보한다.
+- **PEAK500 작전 카드 (`.plan`)**: `.card`와 동일한 표면·테두리를 쓰고 `.plan__gain` 고정폭 볼트 수치(`data-full` 시 중립 배지 전환)와 `3.25rem` 고정 꼬리표 열(`.plan__row`)로 360px 두 줄 줄바꿈에도 설명 좌측 정렬을 유지한다.
+- **동작 사전 아코디언 (`details.move`)**: `summary.move__head`(최소 높이 56px, 우측 CSS 셰브론 회전) + `3rem` 고정 라벨 열(`.move__row`: 방법·요령·쉽게) + `.move__tags`(도구·종목·주의 배지) 구조.
+- **프로그램 타일 (`.prog`, `assets/programs.svg`)**: 프로그램마다 이름의 뜻을 살린 독자 아이콘(24×24, 선 두께 2, `currentColor`). 40px 타일에 22px 그림, 순위 목록은 `.prog--sm`(28px/16px). 색은 유형(`data-type`)만 나타내고 프로그램 구분은 그림이 맡는다. F45 공식 로고를 베끼지 않는다.
+- **동작 사전 (`details.move`)**: 영어 이름을 굵게, 한국어 이름을 보조로 두고 펼치면 `.move__row`(방법/요령/쉽게)와 `.move__tags`(도구·종목·주의)가 나온다. 분류 아이콘은 `i-squat`, `i-push`, `i-pull`, `i-core`, `i-fullbody`, `i-heart`.

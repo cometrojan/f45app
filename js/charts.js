@@ -47,8 +47,10 @@ export function shareBar(rows, total) {
     return h('div', { class: 'share__part', 'data-type': t, tabindex: 0, role: 'img', 'aria-label': `${TYPES[t]} ${n}회 ${pct}%`, vars: { '--v': String(n) }, ...hover(() => [h('b', {}, `${n}회`), ` ${TYPES[t]} · ${pct}%`]) }, pct >= 14 ? `${pct}%` : '');
   }));
 }
-export function hbars(rows, max = Math.max(1, ...rows.map(r => r[1]))) {
-  return h('div', { class: 'stack' }, rows.map(([k, n]) => h('div', { class: 'hbar' }, h('span', { title: k }, k), h('div', { class: 'bar', 'aria-hidden': 'true' }, h('div', { class: 'bar__fill', vars: { '--v': String(n / max) } })), h('span', {}, String(n)))));
+/** lead(이름)을 주면 이름 앞에 작은 아이콘을 붙인다. */
+export function hbars(rows, lead) {
+  const max = Math.max(1, ...rows.map(r => r[1]));
+  return h('div', { class: 'stack' }, rows.map(([k, n]) => h('div', { class: 'hbar', 'data-lead': lead ? '' : null }, lead?.(k), h('span', { class: 'hbar__name', title: k }, k), h('div', { class: 'bar', 'aria-hidden': 'true' }, h('div', { class: 'bar__fill', vars: { '--v': String(n / max) } })), h('span', {}, String(n)))));
 }
 /** 추이 선. pts: [{date, v}], goal은 점선 기준선 */
 export function trend(pts, { goal, unit = '', label }) {

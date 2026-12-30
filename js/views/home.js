@@ -2,7 +2,7 @@ import * as M from '../model.js';
 import * as store from '../store.js';
 import * as gh from '../github.js';
 import { loginSheet } from './login.js';
-import { h, bar, btn, empty, icon, notice, section, typeTag, fmtDate } from '../ui.js';
+import { h, bar, btn, empty, icon, notice, prog as progTile, section, typeTag, fmtDate } from '../ui.js';
 import { sessionItem } from './records.js';
 import { editSession, guessProgram, typeFor } from './session.js';
 import { importSheet } from './settings.js';
@@ -39,7 +39,7 @@ export function render() {
       wk.count > p.weeklyCap && h('p', { class: 'hint' }, `주 ${p.weeklyCap}회를 넘겼습니다. 회복도 훈련입니다.`)),
     section(`오늘 ${M.DOW[M.dowIndex(today)]}요일`, typeTag(type),
       h('div', { class: 'card' },
-        h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', { class: 'item__title' }, done.length ? done.map(s => s.program || '프로그램 미기록').join(', ') : prog || '프로그램 미정'), h('div', { class: 'hint' }, done.length ? '오늘 완료' : prog ? '지난주 같은 요일 기준 예상' : '요일 편성 기준 유형입니다'))),
+        h('div', { class: 'row' }, progTile(done[0]?.program || prog, type), h('div', { class: 'grow' }, h('div', { class: 'item__title' }, done.length ? done.map(s => s.program || '프로그램 미기록').join(', ') : prog || '프로그램 미정'), h('div', { class: 'hint' }, done.length ? '오늘 완료' : prog ? '지난주 같은 요일 기준 예상' : '요일 편성 기준 유형입니다'))),
         shoe && h('div', { class: 'row' }, icon(type === 'strength' ? 'shoe-lift' : 'shoe-run'), h('span', {}, h('b', {}, shoe))),
         cautions.length > 0 && h('div', { class: 'row' }, icon('shield'), h('ul', { class: 'steps' }, cautions.map(c => h('li', { class: 'card__sub' }, c.text)))))),
     h('div', { class: 'grid-2' },

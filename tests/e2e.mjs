@@ -74,8 +74,8 @@ test('퍼포먼스: 근력 신기록·템포·인바디·PEAK·HYROX', O, async 
   await p.getByRole('button', { name: '근력 기록 추가' }).click(); await p.locator('dialog input').nth(0).fill('벤치'); await p.locator('dialog input').nth(1).fill('22.5'); await p.getByRole('switch', { name: /양손/ }).check(); await p.locator('dialog').getByRole('button', { name: '저장' }).click(); await p.locator('.badge--bw', { hasText: '체중 75%' }).waitFor();
   const seg = n => p.locator('nav.seg').getByRole('link', { name: n }).click();
   await seg('템포'); await p.getByRole('button', { name: '시작' }).waitFor();
-  // 준비 단계는 3초면 지나가므로, 눈으로 잡지 않고 지나간 단계를 모두 적어 순서를 본다
-  await p.evaluate(() => { const r = document.querySelector('.timer__ring'); window.seen = []; new MutationObserver(() => { const k = r.dataset.phase; if (k && k !== window.seen.at(-1)) window.seen.push(k); }).observe(r, { attributes: true, attributeFilter: ['data-phase'] }); });
+  // 지나간 단계를 모두 적어 순서를 본다. PC가 바빠 여러 단계가 한꺼번에 바뀌어도 놓치지 않게 '바뀌기 직전 값'을 모은다
+  await p.evaluate(() => { const r = document.querySelector('.timer__ring'); window.seen = []; new MutationObserver(rs => window.seen.push(...rs.map(x => x.oldValue).filter(Boolean))).observe(r, { attributes: true, attributeOldValue: true, attributeFilter: ['data-phase'] }); });
   await p.getByRole('button', { name: '시작' }).click(); await p.waitForFunction(() => window.seen.length >= 4, null, { timeout: 20000 }); assert.deepEqual((await p.evaluate(() => window.seen)).slice(0, 4), ['ready', 'down', 'hold', 'up']);
   await p.getByRole('button', { name: '정지' }).click(); assert.equal(await p.locator('.timer__ring[data-phase]').count(), 0);
   await seg('인바디'); for (const [d, m] of [['2026-10-01', '29.3'], ['2026-12-01', '29.6']]) { await p.getByRole('button', { name: '인바디 기록 추가' }).click(); await p.locator('dialog input').nth(0).fill(d); await p.locator('dialog input').nth(2).fill(m); await p.locator('dialog').getByRole('button', { name: '저장' }).click(); } assert.equal(await p.locator('.chart .pt').count(), 2);
@@ -185,9 +185,20 @@ test('GitHub 동기화: 충돌 재시도, 두 기기 병합, 공개 저장소 �
   repo.priv = false; const sha = repo.sha; await A.page.locator('#syncBtn').click(); await A.page.getByText(/공개 저장소입니다/).waitFor(); assert.equal(repo.sha, sha);
   assert.deepEqual(A.errors.filter(e => !/40[49]/.test(e)), []); await A.done(); await B.done();
 });
+test('프로그램 아이콘과 동작 사전: 타일 그림, 편집 중 바뀜, 검색·분류·펼치기', O, async () => {
+  const data = fixture(); data.sessions.push({ id: 'pi', date: '2026-12-28', time: '12:00', program: 'Titans', type: 'strength', typeSource: 'record', note: '' });
+  const { page: p, errors, done } = await open({ data, hash: '#/records' }), item = p.locator('.item', { hasText: 'Titans' }).first();
+  assert.equal(await item.locator('.prog use').getAttribute('href'), 'assets/programs.svg#p-titans'); assert.match(await p.locator('.item', { hasText: 'Alpha' }).first().locator('.prog use').getAttribute('href'), /^assets\/icons\.svg#/);
+  await p.waitForFunction(() => { const b = document.querySelector('.item .prog use[href$="p-titans"]')?.getBBox(); return b && b.width > 8 && b.height > 8; }); // 그림이 실제로 그려져야 한다
+  await item.click(); const tile = p.locator('dialog .prog use'); assert.match(await tile.getAttribute('href'), /p-titans$/); await p.locator('dialog input[list]').fill('T-10'); assert.match(await tile.getAttribute('href'), /p-t10$/); await p.locator('dialog').getByRole('button', { name: '닫기' }).click();
+  await p.locator('nav.seg').getByRole('link', { name: '동작 사전' }).click(); const moves = p.locator('details.move'); await moves.first().waitFor(); assert.ok(await moves.count() >= 100);
+  await p.locator('#mq').fill('쓰러'); assert.equal(await moves.count(), 2); const one = p.locator('details.move', { hasText: 'Thruster' }); await one.locator('summary').click(); await p.getByText('프론트 스쿼트에서 일어나는 힘').waitFor(); assert.match(await one.textContent(), /PEAK500/);
+  await p.locator('#mq').fill('zzz'); await p.getByText('찾는 동작이 없습니다').waitFor(); await p.locator('#mq').fill(''); await p.getByRole('button', { name: '코어', exact: true }).click(); await p.getByRole('heading', { name: '17개' }).waitFor();
+  assert.deepEqual(errors, []); await done();
+});
 for (const [width, scheme] of [[360, 'dark'], [390, 'light'], [1200, 'dark']]) test(`배치: ${width}px ${scheme} 모든 화면에 넘침·오류·주입 없음`, O, async () => {
   const { page: p, errors, done } = await open({ width, scheme, data: richFixture() });
-  for (const h of ['home', 'records', 'records/cross', 'records/peak', 'stats', 'challenge', 'perf/lift', 'perf/tempo', 'perf/body', 'perf/peak', 'perf/hyrox', 'settings']) {
+  for (const h of ['home', 'records', 'records/cross', 'records/peak', 'records/moves', 'stats', 'challenge', 'perf/lift', 'perf/tempo', 'perf/body', 'perf/peak', 'perf/hyrox', 'settings']) {
     await p.evaluate(x => { location.hash = `#/${x}`; }, h); await p.waitForFunction(x => document.querySelector('#view').children.length && location.hash.endsWith(x), h);
     const r = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, small: [...document.querySelectorAll('button,a,input:not([type=checkbox])')].filter(e => e.offsetParent && !e.closest('.heat,.cal__grid,svg') && Math.max(e.getBoundingClientRect().height, parseFloat(getComputedStyle(e, '::after').minHeight) || 0) < 40 && !e.classList.contains('brand')).map(e => e.outerHTML.slice(0, 80)), out: [...document.querySelectorAll('.view *')].filter(e => !e.closest('.chart,.heat,.scroller') && e.getBoundingClientRect().right > innerWidth + 1).length, img: document.querySelectorAll('.view img').length }));
     assert.deepEqual({ h, ...r }, { h, over: 0, small: [], out: 0, img: 0 });

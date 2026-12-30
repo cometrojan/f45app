@@ -19,6 +19,13 @@ npm run test:e2e   # 실제 Chrome으로 화면 검사
 
 F45 앱 화면 녹화·캡처 읽기(윈도우): `python tools/read_captures.py 녹화.mp4 private/rows.json` — 문자 인식은 PC 안에서만 합니다.
 
+지점이 공유한 드라이브 폴더에서 내가 들은 수업의 사진·영상만 PC로 복사: `node tools/class-media.mjs private/media.json --dry` — `--dry`를 빼면 실제로 복사합니다. 공유 폴더는 읽기만 합니다. 설정 형식은 파일 첫머리에 있습니다.
+
+## 프로그램 아이콘과 동작 사전
+
+- `assets/programs.svg`의 프로그램 아이콘은 이름의 뜻을 살려 새로 그린 것이고 F45의 공식 로고가 아닙니다. 새 프로그램은 `js/programs.js` 목록과 그림(`p-이름`)을 함께 추가합니다. 목록에 없는 이름은 유형 아이콘으로 나옵니다.
+- `js/moves.js`의 동작 설명은 일반적인 운동 지식으로 직접 쓴 것이고 F45의 공식 목록이 아닙니다.
+
 ## 여러 기기에서 쓰기
 
 1. GitHub에 **비공개** 저장소를 만듭니다(예: `f45-data`).

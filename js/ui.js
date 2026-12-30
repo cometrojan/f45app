@@ -1,4 +1,5 @@
 import { TYPES } from './model.js';
+import { programIcon } from './programs.js';
 const SVGNS = 'http://www.w3.org/2000/svg';
 
 function build(el, props, kids) {
@@ -18,6 +19,8 @@ export const s = (tag, props, ...kids) => build(document.createElementNS(SVGNS, 
 
 export const icon = name => s('svg', { class: 'icon', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, s('use', { href: `assets/icons.svg#i-${name}` }));
 export const dot = type => h('span', { class: 'dot', 'data-type': type, 'aria-hidden': 'true' });
+/** 프로그램 아이콘 타일. 이름이 옆에 있으므로 화면 낭독기에는 읽히지 않는다. */
+export const prog = (name, type, small) => h('span', { class: `prog ${small ? 'prog--sm' : ''}`, 'data-type': type, 'aria-hidden': 'true' }, s('svg', { class: 'icon', viewBox: '0 0 24 24' }, s('use', { href: programIcon(name, type) })));
 export const typeTag = type => h('span', { class: 'type-tag', 'data-type': type }, TYPES[type]);
 export const btn = (label, onclick, cls = '', ic) => h('button', { type: 'button', class: `btn ${cls}`, onclick }, ic && icon(ic), label);
 export const iconBtn = (name, label, onclick) => h('button', { type: 'button', class: 'btn btn--icon', 'aria-label': label, onclick }, icon(name));

@@ -31,7 +31,8 @@ body { word-break: keep-all; overflow-wrap: anywhere; }
 .scroller { display: flex; gap: var(--space-2); overflow-x: auto; padding-bottom: 2px; }
 .scroller > * { flex: 0 0 auto; }
 .hbar { display: grid; grid-template-columns: 6.8em 1fr 2.6em; align-items: center; gap: var(--space-2); font-size: .8125rem; font-weight: 600; }
-.hbar > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hbar[data-lead] { grid-template-columns: 28px 6.8em 1fr 2.6em; }
+.hbar__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hbar > :last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .share { display: flex; gap: 2px; height: 28px; }
 .share__part { min-width: 2px; border-radius: 4px; display: flex; align-items: center; padding: 0 var(--space-2); font-size: .75rem; font-weight: 800; color: var(--bg); flex: var(--v) 0 0; }
@@ -70,6 +71,8 @@ body { word-break: keep-all; overflow-wrap: anywhere; }
 .icon-ok { color: var(--ok); } .icon-warn { color: var(--warn); }
 [hidden] { display: none !important; }
 .empty .btn svg { width: 20px; height: 20px; } /* 빈 상태 일러스트 크기가 버튼 아이콘에 번지지 않게 */
+.progline { display: flex; align-items: flex-end; gap: var(--space-2); } .progline > .field { flex: 1; min-width: 0; } .progline__tile { display: flex; height: var(--tap); align-items: center; }
+.abbr th { padding-right: var(--space-3); white-space: nowrap; color: var(--text); font-weight: 700; } .abbr td { text-align: left; white-space: normal; }
 .coach { display: inline-flex; align-items: center; gap: 4px; } .coach .icon { width: 14px; height: 14px; }
 .qr { display: block; width: min(100%, 300px); margin: 0 auto; border-radius: var(--radius-sm); }
 .qr__bg { fill: #fff; } .qr__fg { fill: #000; } /* 카메라가 읽도록 테마와 무관하게 흑백 */
