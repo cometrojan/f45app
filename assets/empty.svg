@@ -1,42 +1,65 @@
 <svg id="art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" fill="none" role="img" aria-label="기록 없음">
-  <!-- Studio Turf Floor Baseline & Station Marks -->
-  <line x1="20" y1="136" x2="220" y2="136" stroke="currentColor" stroke-opacity="0.3" stroke-width="2" stroke-linecap="round" />
-  <line x1="36" y1="136" x2="36" y2="142" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.5" stroke-linecap="round" />
-  <line x1="88" y1="136" x2="88" y2="142" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.5" stroke-linecap="round" />
-  <line x1="140" y1="136" x2="140" y2="142" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.5" stroke-linecap="round" />
-  <line x1="192" y1="136" x2="192" y2="142" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.5" stroke-linecap="round" />
+  <defs>
+    <linearGradient id="emp-stripe" x1="28" y1="24" x2="176" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="var(--strength, #4d9ff7)" stop-opacity="0.22" />
+      <stop offset="50%" stop-color="var(--hybrid, #da6bb3)" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="var(--cardio, #f26d38)" stop-opacity="0.22" />
+    </linearGradient>
+    <linearGradient id="emp-rim" x1="30" y1="24" x2="172" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="var(--strength, #4d9ff7)" />
+      <stop offset="55%" stop-color="var(--hybrid, #da6bb3)" />
+      <stop offset="100%" stop-color="var(--cardio, #f26d38)" />
+    </linearGradient>
+  </defs>
 
-  <!-- Wall-Mounted Studio Timer Board (Idle / Standby State) -->
-  <path d="M40 24H172V82L162 92H30V34Z" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.45" stroke-width="2" stroke-linejoin="round" />
+  <!-- Ambient Studio Floor Glow -->
+  <ellipse cx="120" cy="136" rx="92" ry="12" fill="var(--strength, #4d9ff7)" fill-opacity="0.1" />
+
+  <!-- Studio Turf Floor Baseline & Colored Station Marks -->
+  <line x1="20" y1="136" x2="220" y2="136" stroke="currentColor" stroke-opacity="0.32" stroke-width="2" stroke-linecap="round" />
+  <line x1="40" y1="136" x2="40" y2="142" stroke="var(--strength, #4d9ff7)" stroke-width="2" stroke-linecap="round" />
+  <line x1="92" y1="136" x2="92" y2="142" stroke="var(--cardio, #f26d38)" stroke-width="2" stroke-linecap="round" />
+  <line x1="144" y1="136" x2="144" y2="142" stroke="var(--hybrid, #da6bb3)" stroke-width="2" stroke-linecap="round" />
+  <line x1="196" y1="136" x2="196" y2="142" stroke="var(--accent, #d4ff33)" stroke-width="2" stroke-linecap="round" />
+
+  <!-- Wall-Mounted Studio Timer Board -->
+  <path d="M40 24H172V82L162 92H30V34Z" fill="url(#emp-stripe)" stroke="url(#emp-rim)" stroke-width="2" stroke-linejoin="round" />
+
+  <!-- Diagonal 45° Kinetic Accent inside Timer -->
+  <path d="M126 24H142L84 92H68L126 24Z" fill="currentColor" fill-opacity="0.06" />
 
   <!-- Top Bezel Status Strip -->
   <line x1="42" y1="36" x2="160" y2="36" stroke="currentColor" stroke-opacity="0.16" stroke-width="1.5" />
-  <!-- Standby LED Dot -->
-  <circle cx="48" cy="30" r="2.5" fill="var(--accent, currentColor)" />
-  <!-- 3 Modality Slots Waiting (Square, Circle, Diamond) -->
-  <rect x="128" y="27.5" width="5" height="5" rx="1" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2" />
-  <circle cx="143" cy="30" r="2.6" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2" />
-  <polygon points="155,27 158,30 155,33 152,30" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2" />
+  <!-- Live Standby LED Dot -->
+  <circle cx="48" cy="30" r="2.8" fill="var(--accent, #d4ff33)" />
+  <!-- 3 Colored Modality Markers (Square, Circle, Diamond) -->
+  <rect x="128" y="27.5" width="5.5" height="5.5" rx="1" fill="var(--strength, #4d9ff7)" />
+  <circle cx="143" cy="30.2" r="2.8" fill="var(--cardio, #f26d38)" />
+  <polygon points="155,27 158.2,30.2 155,33.4 151.8,30.2" fill="var(--hybrid, #da6bb3)" />
 
-  <!-- Idle Timer Readout: -- : -- -->
-  <g stroke="currentColor" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round">
+  <!-- Idle Timer Readout with Volt/Blue Glow -->
+  <g stroke="var(--accent, #d4ff33)" stroke-width="3.2" stroke-linecap="round">
     <line x1="56" y1="64" x2="72" y2="64" />
     <line x1="78" y1="64" x2="94" y2="64" />
     <line x1="112" y1="64" x2="128" y2="64" />
     <line x1="134" y1="64" x2="150" y2="64" />
   </g>
-  <circle cx="103" cy="57" r="2" fill="currentColor" fill-opacity="0.45" />
-  <circle cx="103" cy="71" r="2" fill="currentColor" fill-opacity="0.45" />
+  <circle cx="103" cy="57" r="2.2" fill="var(--cardio, #f26d38)" />
+  <circle cx="103" cy="71" r="2.2" fill="var(--cardio, #f26d38)" />
 
-  <!-- Resting Kettlebell on Turf (Right Side) -->
-  <path d="M178 103v-6a8 8 0 0 1 16 0v6" stroke="currentColor" stroke-opacity="0.65" stroke-width="2.5" stroke-linecap="round" />
-  <path d="M173 105c-3 4-5 10-4 17 1 8 6 14 17 14s16-6 17-14c1-7-1-13-4-17a6 6 0 0 0-5-2.5h-16a6 6 0 0 0-5 2.5Z" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.65" stroke-width="2" stroke-linejoin="round" />
-  <line x1="179" y1="118" x2="193" y2="118" stroke="currentColor" stroke-opacity="0.3" stroke-width="2" stroke-linecap="round" />
+  <!-- 16kg Blue Kettlebell on Turf (Right Side) -->
+  <path d="M178 103v-6a8 8 0 0 1 16 0v6" stroke="var(--strength, #4d9ff7)" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M173 105c-3 4-5 10-4 17 1 8 6 14 17 14s16-6 17-14c1-7-1-13-4-17a6 6 0 0 0-5-2.5h-16a6 6 0 0 0-5 2.5Z" fill="var(--strength, #4d9ff7)" fill-opacity="0.22" stroke="var(--strength, #4d9ff7)" stroke-width="2" stroke-linejoin="round" />
+  <line x1="179" y1="118" x2="193" y2="118" stroke="var(--accent, #d4ff33)" stroke-width="2.5" stroke-linecap="round" />
 
-  <!-- Empty Log Card Outline (Bottom Left) -->
-  <rect x="44" y="108" width="66" height="28" rx="4" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 3" />
-  <line x1="54" y1="119" x2="86" y2="119" stroke="currentColor" stroke-opacity="0.28" stroke-width="2" stroke-linecap="round" />
-  <line x1="54" y1="127" x2="74" y2="127" stroke="currentColor" stroke-opacity="0.2" stroke-width="2" stroke-linecap="round" />
-  <circle cx="97" cy="122" r="5" stroke="var(--accent, currentColor)" stroke-opacity="0.7" stroke-width="1.5" />
-  <path d="M97 119.5v5M94.5 122h5" stroke="var(--accent, currentColor)" stroke-opacity="0.7" stroke-width="1.5" stroke-linecap="round" />
+  <!-- Quick Log Card Preview (Bottom Left) -->
+  <rect x="44" y="106" width="72" height="30" rx="6" fill="var(--surface, #14181e)" stroke="var(--cardio, #f26d38)" stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="4 3" />
+  <line x1="54" y1="117" x2="88" y2="117" stroke="currentColor" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round" />
+  <line x1="54" y1="126" x2="76" y2="126" stroke="var(--hybrid, #da6bb3)" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round" />
+  <circle cx="101" cy="121" r="6" fill="var(--accent, #d4ff33)" fill-opacity="0.18" stroke="var(--accent, #d4ff33)" stroke-width="1.5" />
+  <path d="M101 118v6M98 121h6" stroke="var(--accent, #d4ff33)" stroke-width="1.6" stroke-linecap="round" />
+
+  <!-- Subtle Floating Athletic Spark/Chevron -->
+  <path d="M196 38L204 46L196 54" stroke="var(--cardio, #f26d38)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.75" />
+  <path d="M204 38L212 46L204 54" stroke="var(--accent, #d4ff33)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.75" />
 </svg>

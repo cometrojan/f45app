@@ -63,7 +63,12 @@ svg {
   max-width: var(--app-max-w);
   min-height: 100dvh;
   margin: 0 auto;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 90% 240px at 0% 0%, var(--strength-soft), transparent 70%),
+    radial-gradient(ellipse 80% 220px at 100% 0%, var(--cardio-soft), transparent 68%),
+    radial-gradient(ellipse 70% 180px at 50% 100%, var(--hybrid-soft), transparent 72%);
+  background-repeat: no-repeat;
 }
 
 .topbar {
@@ -77,6 +82,18 @@ svg {
   padding: calc(var(--space-2) + env(safe-area-inset-top, 0px)) var(--space-4) var(--space-2);
   background: var(--bg);
   border-bottom: 1px solid var(--line);
+}
+
+.topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--strength) 0%, var(--hybrid) 50%, var(--cardio) 100%);
+  opacity: 0.72;
+  pointer-events: none;
 }
 
 .topbar__title {
@@ -149,17 +166,18 @@ svg {
 
 .tabbar__item[aria-current="page"] {
   color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .tabbar__item[aria-current="page"]::before {
   content: "";
   position: absolute;
   top: calc(-1 * var(--space-1));
-  left: 22%;
-  right: 22%;
+  left: 18%;
+  right: 18%;
   height: 3px;
   border-radius: 0 0 var(--radius-sm) var(--radius-sm);
-  background: var(--accent);
+  background: linear-gradient(90deg, var(--strength), var(--accent), var(--cardio));
 }
 
 .section {
@@ -169,16 +187,30 @@ svg {
 }
 
 .section__head {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
   margin: 0;
+  padding-left: 10px;
   font-size: 0.8125rem;
   font-weight: 800;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--text-dim);
+}
+
+.section__head::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 13px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, var(--strength) 0%, var(--cardio) 100%);
 }
 
 .section__head .btn {
@@ -240,6 +272,10 @@ a.card {
 
 .card--hero {
   padding: var(--space-5);
+  background-color: var(--surface);
+  background-image:
+    radial-gradient(ellipse 75% 110% at 96% 8%, var(--accent-soft), transparent 62%),
+    radial-gradient(ellipse 65% 95% at 4% 96%, var(--strength-soft), transparent 65%);
   border-color: var(--line-strong);
   box-shadow: var(--shadow);
   overflow: hidden;
@@ -251,9 +287,33 @@ a.card {
   top: 0;
   left: 0;
   right: 0;
-  height: 3px;
-  background: var(--accent);
+  height: 4px;
+  background: linear-gradient(90deg, var(--strength) 0%, var(--hybrid) 42%, var(--cardio) 74%, var(--accent) 100%);
   pointer-events: none;
+  z-index: 2;
+}
+
+.card--hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 18px,
+    var(--line) 18px,
+    var(--line) 19px
+  );
+  opacity: 0.22;
+  mask-image: linear-gradient(125deg, transparent 28%, black 100%);
+  -webkit-mask-image: linear-gradient(125deg, transparent 28%, black 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.card--hero > * {
+  position: relative;
+  z-index: 1;
 }
 
 .card__label {
@@ -1852,11 +1912,24 @@ dialog.sheet::backdrop {
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-4);
-  background: var(--surface);
+  background-color: var(--surface);
+  background-image: radial-gradient(ellipse 65% 80% at 100% 0%, var(--accent-soft), transparent 70%);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
+  overflow: hidden;
   min-width: 0;
+}
+
+.plan::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--strength), var(--accent));
+  pointer-events: none;
 }
 
 .plan__head {
@@ -1946,6 +2019,7 @@ dialog.sheet::backdrop {
    Program Icon Tiles (.prog) & Movement Dictionary (details.move)
    -------------------------------------------------------------------------- */
 .prog {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1954,8 +2028,10 @@ dialog.sheet::backdrop {
   height: 40px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--surface-2);
+  background-color: var(--surface-2);
+  background-image: linear-gradient(135deg, transparent 50%, var(--line) 160%);
   color: var(--text-dim);
+  overflow: hidden;
 }
 
 .prog > svg,
@@ -1994,16 +2070,43 @@ dialog.sheet::backdrop {
 }
 
 details.move {
+  position: relative;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
   min-width: 0;
+  overflow: hidden;
   transition: border-color var(--t-fast) var(--ease);
 }
 
 details.move[open] {
   border-color: var(--line-strong);
+  box-shadow: inset 3px 0 0 0 var(--accent), var(--shadow-sm);
+}
+
+details.move:has(use[href$="#i-squat"])[open] {
+  box-shadow: inset 3px 0 0 0 var(--strength), var(--shadow-sm);
+}
+
+details.move:has(use[href$="#i-push"])[open] {
+  box-shadow: inset 3px 0 0 0 var(--cardio), var(--shadow-sm);
+}
+
+details.move:has(use[href$="#i-pull"])[open] {
+  box-shadow: inset 3px 0 0 0 var(--hybrid), var(--shadow-sm);
+}
+
+details.move:has(use[href$="#i-core"])[open] {
+  box-shadow: inset 3px 0 0 0 var(--warn), var(--shadow-sm);
+}
+
+details.move:has(use[href$="#i-heart"])[open] {
+  box-shadow: inset 3px 0 0 0 var(--danger), var(--shadow-sm);
+}
+
+details.move:has(use[href$="#i-yoga"])[open] {
+  box-shadow: inset 3px 0 0 0 var(--ok), var(--shadow-sm);
 }
 
 summary.move__head {
@@ -2064,8 +2167,11 @@ details.move[open] > summary.move__head::after {
 
 .move__icon {
   flex-shrink: 0;
-  width: 24px;
-  height: 24px;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
   color: var(--text-dim);
 }
 
@@ -2076,8 +2182,51 @@ details.move[open] > summary.move__head::after {
 }
 
 .move__icon > svg {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
+}
+
+/* Category-coded athletic icon tiles for F45 movements */
+.move__icon:has(use[href$="#i-squat"]) {
+  background: var(--strength-soft);
+  border-color: var(--strength-line);
+  color: var(--strength);
+}
+
+.move__icon:has(use[href$="#i-push"]) {
+  background: var(--cardio-soft);
+  border-color: var(--cardio-line);
+  color: var(--cardio);
+}
+
+.move__icon:has(use[href$="#i-pull"]) {
+  background: var(--hybrid-soft);
+  border-color: var(--hybrid-line);
+  color: var(--hybrid);
+}
+
+.move__icon:has(use[href$="#i-core"]) {
+  background: var(--warn-soft);
+  border-color: var(--warn-line);
+  color: var(--warn);
+}
+
+.move__icon:has(use[href$="#i-fullbody"]) {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+
+.move__icon:has(use[href$="#i-heart"]) {
+  background: var(--danger-soft);
+  border-color: var(--danger-line);
+  color: var(--danger);
+}
+
+.move__icon:has(use[href$="#i-yoga"]) {
+  background: var(--ok-soft);
+  border-color: var(--ok-line);
+  color: var(--ok);
 }
 
 .move__name {

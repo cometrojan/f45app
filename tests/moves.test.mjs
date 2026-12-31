@@ -1,11 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { CAT_ICON, FLAGS, MOVES, MOVE_CATS, findMoves } from '../js/moves.js';
 import { PROGRAMS, programIcon } from '../js/programs.js';
 
 const ids = f => [...readFileSync(new URL(`../assets/${f}`, import.meta.url), 'utf8').matchAll(/<symbol[^>]*\bid="([^"]+)"/g)].map(m => m[1]);
 
+test('그림 파일: 주석 안의 --는 SVG 전체를 못 읽게 만든다', () => {
+  const dir = new URL('../assets/', import.meta.url);
+  for (const f of readdirSync(dir).filter(x => x.endsWith('.svg'))) for (const [, c] of readFileSync(new URL(f, dir), 'utf8').matchAll(/<!--([\s\S]*?)-->/g)) assert.ok(!c.includes('--') && !c.endsWith('-'), `${f}:${c}`);
+});
 test('프로그램 아이콘: 목록과 그림이 하나씩 짝이 맞고, 색을 직접 쓰지 않는다', () => {
   assert.deepEqual(ids('programs.svg').sort(), PROGRAMS.map(p => `p-${p}`).sort());
   const svg = readFileSync(new URL('../assets/programs.svg', import.meta.url), 'utf8');

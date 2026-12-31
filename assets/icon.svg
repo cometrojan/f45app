@@ -1,30 +1,55 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="F-LOG 앱 아이콘">
+  <defs>
+    <radialGradient id="bg-glow-b" cx="18%" cy="18%" r="65%">
+      <stop offset="0%" stop-color="#4d9ff7" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#0b0d10" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="bg-glow-o" cx="84%" cy="84%" r="65%">
+      <stop offset="0%" stop-color="#f26d38" stop-opacity="0.26" />
+      <stop offset="100%" stop-color="#0b0d10" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="rim-grad" x1="104" y1="104" x2="408" y2="408" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4d9ff7" />
+      <stop offset="50%" stop-color="#da6bb3" />
+      <stop offset="100%" stop-color="#f26d38" />
+    </linearGradient>
+    <linearGradient id="volt-bar" x1="248" y1="312" x2="352" y2="356" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d4ff33" />
+      <stop offset="100%" stop-color="#f26d38" />
+    </linearGradient>
+  </defs>
+
   <!-- Full-bleed Matte Turf Background (Safe for Maskable Icons) -->
   <rect width="512" height="512" fill="#0b0d10" />
+  <rect width="512" height="512" fill="url(#bg-glow-b)" />
+  <rect width="512" height="512" fill="url(#bg-glow-o)" />
 
-  <!-- Subtle Structural Timing-Board Framing Lines (Bleed Zone) -->
-  <g stroke="#1a2028" stroke-width="2" fill="none">
-    <line x1="0" y1="64" x2="512" y2="64" />
-    <line x1="0" y1="448" x2="512" y2="448" />
-    <line x1="64" y1="0" x2="64" y2="512" />
-    <line x1="448" y1="0" x2="448" y2="512" />
+  <!-- Subtle 45° Studio Speed Lines (Bleed Zone) -->
+  <g stroke="#2d3643" stroke-width="2" opacity="0.55">
+    <line x1="0" y1="128" x2="128" y2="0" />
+    <line x1="384" y1="512" x2="512" y2="384" />
+    <line x1="0" y1="64" x2="512" y2="64" opacity="0.4" />
+    <line x1="0" y1="448" x2="512" y2="448" opacity="0.4" />
   </g>
 
-  <!-- Core Emblem Strictly Inside 80% Maskable Safe Zone (center 256,256; r=204.8; bounds ~104..408) -->
-  <!-- Chamfered Powder-Coated Station Plate -->
-  <path d="M148 104H408V364L364 408H104V148Z" fill="#14181e" stroke="#2d3643" stroke-width="6" stroke-linejoin="miter" />
+  <!-- Core Emblem Strictly Inside 80% Maskable Safe Zone (104..408) -->
+  <path d="M148 104H408V364L364 408H104V148Z" fill="#14181e" stroke="url(#rim-grad)" stroke-width="8" stroke-linejoin="miter" />
+
+  <!-- Diagonal Athletic Color Slashes inside Plate -->
+  <path d="M124 274L294 104H342L124 322Z" fill="#4d9ff7" opacity="0.16" />
+  <path d="M220 404L404 220V268L268 404Z" fill="#f26d38" opacity="0.18" />
 
   <!-- Top-Right Timer Corner Index -->
-  <path d="M364 104H408V148H392V120H364Z" fill="#d4ff33" />
+  <path d="M360 104H408V152H390V122H360Z" fill="#d4ff33" />
 
   <!-- Bold Stencil Geometric 'F' Monogram -->
-  <path d="M164 156H348V206H216V238H310V284H216V356H164Z" fill="#f2f5f8" />
+  <path d="M162 156H348V206H214V238H310V284H214V356H162Z" fill="#f2f5f8" />
 
-  <!-- High-Visibility Volt Timer Bar -->
-  <path d="M248 312H348V342L334 356H248Z" fill="#d4ff33" />
+  <!-- High-Visibility Kinetic Timer Bar -->
+  <path d="M248 312H352V340L336 356H248Z" fill="url(#volt-bar)" />
 
   <!-- 3 Modality Status Markers (Square: Strength, Circle: Cardio, Diamond: Hybrid) -->
-  <rect x="248" y="290" width="12" height="12" rx="2" fill="#4d9ff7" />
-  <circle cx="282" cy="296" r="6" fill="#f26d38" />
-  <polygon points="310,289 317,296 310,303 303,296" fill="#da6bb3" />
+  <rect x="248" y="286" width="14" height="14" rx="2.5" fill="#4d9ff7" />
+  <circle cx="286" cy="293" r="7" fill="#f26d38" />
+  <polygon points="318,285 326,293 318,301 310,293" fill="#da6bb3" />
 </svg>

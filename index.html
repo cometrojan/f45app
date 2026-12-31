@@ -20,15 +20,32 @@
 <body>
 <div class="app">
   <header class="topbar">
-    <a href="#/home" class="brand" aria-label="F-LOG 홈"><svg viewBox="0 0 166 40" width="100" height="24" aria-hidden="true">
-      <path class="fl-plate" stroke-width="1.5" d="M8 3H36V31L30 37H2V9Z" />
-      <path class="fl-ink" d="M10 10H29V14.5H14.8V18.2H24.5V22.4H14.8V30H10Z" />
-      <path class="fl-accent" d="M22.5 25.5H29V28.5L27.5 30H22.5Z" />
-      <path class="fl-ink" d="M48 9H65V13.5H52.5V18H62.5V22.2H52.5V31H48Z" />
-      <path class="fl-accent" d="M71.5 18H81L79.5 22.2H70Z" />
-      <path class="fl-ink" d="M87 9H91.5V26.5H104V31H87Z" />
-      <path class="fl-ink" fill-rule="evenodd" d="M113 9H127L131 13V27L127 31H113L109 27V13ZM115.2 13.5H124.8L126.5 15.2V24.8L124.8 26.5H115.2L113.5 24.8V15.2Z" />
-      <path class="fl-ink" d="M141 9H159V13.5H143.2L141.5 15.2V24.8L143.2 26.5H153.8L155.5 24.8V22.5H149V18.5H160V27L156 31H141L137 27V13Z" />
+    <a href="#/home" class="brand" aria-label="F-LOG 홈"><svg viewBox="0 0 184 44" width="109" height="26" aria-hidden="true">
+      <defs>
+      <linearGradient id="fl-tri" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4d9ff7" />
+      <stop offset="52%" stop-color="#da6bb3" />
+      <stop offset="100%" stop-color="#f26d38" />
+      </linearGradient>
+      <linearGradient id="fl-volt" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d4ff33" />
+      <stop offset="100%" stop-color="#f26d38" />
+      </linearGradient>
+      </defs>
+      <path class="fl-plate" stroke="url(#fl-tri)" stroke-width="2" d="M9 3H39V33L32 40H2V10Z" />
+      <path class="fl-blue" opacity="0.22" d="M4 30L30 4H37L4 37Z" />
+      <path class="fl-orange" opacity="0.28" d="M18 39L39 18V25L25 39Z" />
+      <path class="fl-ink" d="M10.5 11H29.5V15.5H15.5V19.5H25V23.8H15.5V32H10.5Z" />
+      <path class="fl-orange" d="M23.5 27.5H31.5L28 32H20Z" />
+      <path class="fl-accent" d="M31.5 11H35L28 20H24.5Z" />
+      <path class="fl-ink" d="M51 11H68V15.5H55.5V20H65.5V24.2H55.5V33H51Z" />
+      <path fill="url(#fl-volt)" d="M74 20H84L82 24.4H72Z" />
+      <path class="fl-ink" d="M90 11H94.8V28.5H107.5V33H90Z" />
+      <path class="fl-ink" fill-rule="evenodd" d="M116 11H130L134 15V29L130 33H116L112 29V15ZM118.4 15.5H127.6L129.4 17.3V26.7L127.6 28.5H118.4L116.6 26.7V17.3Z" />
+      <path class="fl-ink" d="M144 11H162V15.5H146.2L144.5 17.2V26.8L146.2 28.5H156.8L158.5 26.8V24.5H152V20.5H163V29L159 33H144L140 29V15Z" />
+      <rect class="fl-blue" x="168" y="13" width="6.5" height="6.5" rx="1.2" />
+      <circle class="fl-orange" cx="171.25" cy="24.5" r="3.4" />
+      <polygon class="fl-mag" points="171.25,29.5 174.8,33 171.25,36.5 167.7,33" />
     </svg></a>
     <h1 class="topbar__title" id="title"></h1>
     <span class="spacer"></span>

@@ -6,9 +6,10 @@ body { word-break: keep-all; overflow-wrap: anywhere; }
 .view { outline: none; }
 .icon { width: 20px; height: 20px; }
 .brand { display: flex; border-radius: var(--radius-sm); }
-.fl-plate { fill: var(--surface); stroke: var(--line-strong); }
+.fl-plate { fill: var(--surface); }
 .fl-ink { fill: var(--text); }
 .fl-accent { fill: var(--accent); }
+.fl-blue { fill: var(--strength); } .fl-orange { fill: var(--cardio); } .fl-mag { fill: var(--hybrid); }
 .topbar .btn--icon { background: transparent; border-color: transparent; color: var(--text-dim); }
 .topbar .btn--icon[data-state="busy"] { color: var(--accent); }
 .topbar .btn--icon[data-state="error"] { color: var(--danger); }
