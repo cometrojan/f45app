@@ -128,6 +128,20 @@ const fakeRepo = data => ctx => ctx.route('https://api.github.com/**', r => {
   if (!q.url().includes('/contents/')) return send(200, { private: true });
   return q.method() === 'GET' ? send(200, { sha: '1', encoding: 'base64', content: Buffer.from(JSON.stringify(data)).toString('base64') }) : send(200, {});
 });
+test('공식 로고: 로그인하면 비공개 저장소의 그림으로 바뀌고, 데이터를 지우면 함께 지워진다', O, async () => {
+  const px = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', seen = [];
+  const setup = async ctx => { await fakeRepo(fixture())(ctx); await ctx.route(/api\.github\.com\/repos\/[^/]+\/[^/]+\/(contents\/$|git\/blobs\/)/, r => {
+    const q = r.request(), h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }; if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: h }); seen.push(q.url().split('/').pop());
+    return r.fulfill({ headers: h, json: q.url().endsWith('/contents/') ? [{ name: 'data.json', sha: '1' }, { name: 'logos.json', sha: 'L1' }] : { content: Buffer.from(JSON.stringify({ foxy: px, titans: px })).toString('base64') } });
+  }); };
+  const { page: p, errors, done } = await open({ data: fixture(), setup, store: { 'f45log.github': JSON.stringify({ repo: 'me/f45-data', token: 'github_pat_good' }) } });
+  await p.locator('#syncBtn[data-state=ok]').waitFor(); await p.evaluate(() => { location.hash = '#/records'; });
+  const img = p.locator('.prog--logo > img').first(); await img.waitFor(); assert.ok(await img.evaluate(i => i.complete && i.naturalWidth > 0));
+  assert.ok(await p.locator('.prog:not(.prog--logo) svg').count() > 0); // 로고가 없는 프로그램은 선 아이콘 그대로
+  await p.locator('#syncBtn').click(); await p.getByText('동기화했습니다').waitFor(); assert.equal(seen.filter(x => x === 'L1').length, 1); // 바뀌지 않았으면 다시 받지 않는다
+  await p.evaluate(() => { location.hash = '#/settings'; }); await p.getByRole('button', { name: '이 기기의 데이터 지우기' }).click(); await p.getByRole('button', { name: '지우기', exact: true }).click();
+  await p.waitForFunction(() => !localStorage['f45log.logos'] && !localStorage['f45log.data']); assert.deepEqual(errors, []); await done();
+});
 test('로그인: 파일 없이 기록이 바로 나온다, 틀린 열쇠 안내, 로그아웃', O, async () => {
   const { page: p, errors, data, done } = await open({ data: null, setup: fakeRepo(fixture()) }), g = p.locator('dialog'), go = g.getByRole('button', { name: '로그인', exact: true });
   await p.getByRole('button', { name: '로그인', exact: true }).click(); await g.getByLabel('계정/기록 저장소').fill('someone/f45-data');

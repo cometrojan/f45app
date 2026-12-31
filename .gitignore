@@ -4,6 +4,7 @@ private/
 *.csv
 f45.md
 data.json
+logos.json
 flog-backup-*.json
 node_modules/
 .shots/

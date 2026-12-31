@@ -31,7 +31,7 @@ body { word-break: keep-all; overflow-wrap: anywhere; }
 .scroller { display: flex; gap: var(--space-2); overflow-x: auto; padding-bottom: 2px; }
 .scroller > * { flex: 0 0 auto; }
 .hbar { display: grid; grid-template-columns: 6.8em 1fr 2.6em; align-items: center; gap: var(--space-2); font-size: .8125rem; font-weight: 600; }
-.hbar[data-lead] { grid-template-columns: 28px 6.8em 1fr 2.6em; }
+.hbar[data-lead] { grid-template-columns: 40px 6.8em 1fr 2.6em; }
 .hbar__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hbar > :last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .share { display: flex; gap: 2px; height: 28px; }
@@ -85,3 +85,7 @@ details > .btn { margin-top: var(--space-2); }
 .peaks .score { grid-template-columns: 7.5em 1fr 2.4em; }
 .badge--bw, .split__part { font-family: inherit; }
 .card__sub .icon { width: 16px; height: 16px; }
+
+/* 공식 로고(내 비공개 저장소에서 받은 그림)는 F45 앱의 로고 칸처럼 가로로 넓게 보인다. 로고가 없는 프로그램도 같은 폭으로 맞춘다. */
+.prog { width: 56px; } .prog--sm { width: 40px; }
+.prog--logo { overflow: hidden; background: #fff; border-color: var(--line); } .prog--logo > img { display: block; width: 100%; height: 100%; object-fit: cover; }

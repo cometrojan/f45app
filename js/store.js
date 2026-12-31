@@ -16,6 +16,8 @@ function commit(next, origin) {
   data = next;
   subs.forEach(f => f(origin));
 }
+/** 기록은 그대로이고 화면만 다시 그려야 할 때. */
+export const touch = () => subs.forEach(f => f('remote'));
 const now = () => new Date().toISOString();
 
 export function put(list, rec) {

@@ -6,6 +6,8 @@ const key = s => s.toLowerCase().replace(/\(.*/, '').replace(/[^a-z0-9]/g, ''), 
 byKey.set('specialops', 'special-ops-hollywood').set('nines', 'the-nines').set('piston', 'the-piston');
 const FALLBACK = { strength: 'dumbbell', cardio: 'run', hybrid: 'bolt' };
 
+/** 표기가 달라도 같은 프로그램이면 같은 값. */
+export const programKey = name => key(byKey.get(key(name || '')) || name || '');
 /** 띄어쓰기·대소문자·하이픈과 '(포토클래스)' 같은 꼬리말은 무시한다. 모르는 이름이면 유형 아이콘을 준다. */
 export function programIcon(name, type) {
   const p = byKey.get(key(name || ''));

@@ -1,8 +1,9 @@
 // 개인 데이터는 비공개 GitHub 저장소의 data.json 한 파일에 둔다. 코드 저장소(공개)와 분리한다.
 import { LISTS, emptyData, merge, normalize } from './model.js';
 import * as store from './store.js';
+import * as logos from './logos.js';
 const CFG = 'f45log.github', API = 'https://api.github.com';
-const FILE = 'data.json';
+const FILE = 'data.json', LOGOS = 'logos.json';
 
 export const config = () => { try { return JSON.parse(localStorage.getItem(CFG)) || null; } catch { return null; } };
 export function setConfig(c) { c ? localStorage.setItem(CFG, JSON.stringify(c)) : localStorage.removeItem(CFG); }
@@ -31,6 +32,17 @@ async function pull(cfg) {
   const content = f.encoding === 'base64' && f.content ? f.content : (await api(cfg, `/repos/${cfg.repo}/git/blobs/${f.sha}`)).content;
   return { sha: f.sha, data: normalize(JSON.parse(decode(content))).data };
 }
+const read = async (cfg, sha) => JSON.parse(decode((await api(cfg, `/repos/${cfg.repo}/git/blobs/${sha}`)).content));
+/** 비공개 저장소에 둔 프로그램 로고. 목록만 먼저 보고 바뀌었을 때만 받는다. 없거나 실패해도 기록 동기화에는 영향이 없다. */
+async function pullLogos(cfg) {
+  try {
+    const list = await api(cfg, `/repos/${cfg.repo}/contents/`); if (!Array.isArray(list)) return;
+    const f = list.find(x => x.name === LOGOS), sha = f?.sha || '';
+    if (sha === logos.version()) return;
+    sha ? logos.save(sha, await read(cfg, sha)) : logos.clear();
+    store.touch();
+  } catch (e) { console.warn('로고를 받지 못했습니다:', e.message); }
+}
 let running = null;
 export function sync() { return (running ||= run().finally(() => { running = null; })); }
 async function run() {
@@ -48,5 +60,6 @@ async function run() {
   }
   const at = new Date().toISOString();
   setConfig({ ...cfg, lastSync: at });
+  await pullLogos(cfg);
   return at;
 }

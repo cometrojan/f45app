@@ -1,5 +1,6 @@
 import * as store from './store.js';
 import * as gh from './github.js';
+import * as logos from './logos.js';
 import { hideTip } from './charts.js';
 import { h, icon, toast } from './ui.js';
 import * as home from './views/home.js';
@@ -36,6 +37,7 @@ async function sync(manual) {
 $('tabbar').append(...TABS.map(([k, i, t]) => h('a', { class: 'tabbar__item', href: `#/${k}`, 'data-tab': k }, icon(i), t)));
 $('gearBtn').append(icon('gear')); syncBtn.append(icon('cloud')); syncBtn.addEventListener('click', () => sync(true));
 
+logos.load();
 try { store.load(); } catch (e) { toast(e.message); }
 // 다른 기기의 변경이 들어와도 입력 중인 시트·설정이나 돌아가는 타이머를 끊지 않는다. 다음 화면 이동 때 반영된다.
 const busy = () => document.querySelector('dialog[open]') || route()[0] === 'settings' || perf.timerOn();

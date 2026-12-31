@@ -13,6 +13,7 @@ test('로컬 보기: 앱 화면에만 기록을 주고, 다른 사이트의 요�
     const home = await ask(s.url); assert.match(home.body, /src="local\/boot\.js"/); assert.doesNotMatch(home.body, /src="js\/app\.js"/); assert.equal(home.headers['access-control-allow-origin'], undefined);
     for (const p of ['private/local.json', 'private/', 'f45.md', '..%2f..%2fx', 'sw.js', 'tools/local.mjs', 'package.json', '%E0%A4%A']) assert.equal((await ask(s.url + p)).code, 404, p);
     assert.equal((await ask(`${s.url}js/app.js`)).code, 200);
+    assert.equal((await ask(`${s.url}local/logos.json`, { 'x-flog': '1' })).body, '{}'); assert.equal((await ask(`${s.url}local/logos.json`)).code, 403);
   } finally { s.close(); }
 });
 test('로컬 보기: 저장소를 못 읽으면 PC의 사본을 쓰고, 사본도 없으면 알린다', () => {

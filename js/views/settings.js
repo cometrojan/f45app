@@ -1,6 +1,7 @@
 import * as M from '../model.js';
 import * as store from '../store.js';
 import * as gh from '../github.js';
+import * as logos from '../logos.js';
 import { parseTable, toCSV } from '../importer.js';
 import { loginSheet, shareLogin } from './login.js';
 import { h, btn, confirmSheet, download, field, icon, input, notice, num, numInput, section, seg, sheet, toast } from '../ui.js';
@@ -43,7 +44,7 @@ export function render(_, redraw) {
     section('몸 상태 주의 문구', null, h('div', { class: 'card' }, caut.map(([t, e]) => field(t === 'all' ? '항상 표시' : `${M.TYPES[t]}인 날`, e)))),
     section('신체 목표', null, h('div', { class: 'card' }, h('div', { class: 'grid-2' }, goals.map(([, l, e]) => field(l, e))))),
     btn('저장', saveProfile, 'btn--primary big', 'check'),
-    btn('이 기기의 데이터 지우기', () => confirmSheet('데이터 지우기', '이 기기에 저장된 기록과 GitHub 토큰을 지웁니다. GitHub에 올린 데이터는 남습니다. 먼저 백업하세요.', '지우기', () => { gh.setConfig(null); store.wipe(); location.hash = '#/home'; }), 'btn--danger', 'trash'),
+    btn('이 기기의 데이터 지우기', () => confirmSheet('데이터 지우기', '이 기기에 저장된 기록과 GitHub 토큰을 지웁니다. GitHub에 올린 데이터는 남습니다. 먼저 백업하세요.', '지우기', () => { gh.setConfig(null); logos.clear(); store.wipe(); location.hash = '#/home'; }), 'btn--danger', 'trash'),
   ];
 }
 export function importSheet() {
