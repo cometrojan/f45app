@@ -1,13 +1,18 @@
 // 내 기록을 이 컴퓨터의 브라우저에서 본다. 실행: npm run my  → http://127.0.0.1:4580
 // 설정 private/local.json: { "data": "owner/repo 또는 data.json 경로", "fallback": "저장소를 못 읽을 때 쓸 파일" }
 // 기록은 이 컴퓨터 안에서만 오가고, 앱이 연 화면이 아닌 다른 사이트의 요청은 거절한다.
-import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { staticFile } from './serve.mjs';
 
+/** 크롬으로 연다. 크롬이 없으면 윈도우 기본 브라우저를 쓴다. */
+function openChrome(url) {
+  const exe = [process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.LOCALAPPDATA].filter(Boolean).map(d => join(d, 'Google/Chrome/Application/chrome.exe')).find(existsSync);
+  if (exe) spawn(exe, [url], { detached: true, stdio: 'ignore' }).unref(); else execFileSync('cmd', ['/c', 'start', '', url]);
+}
 const ROOT = fileURLToPath(new URL('..', import.meta.url)), PORT = 4580;
 // 저장소의 최신 기록을 브라우저에 있는 기록과 합친 뒤 앱을 연다. 합치는 규칙은 기기 동기화와 같다(항목마다 최신이 남는다).
 const BOOT = `import { emptyData, merge, normalize } from '../js/model.js';
@@ -41,7 +46,7 @@ export function serveMine(records, port = 0) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const cfg = JSON.parse(readFileSync(join(ROOT, 'private/local.json'), 'utf8'));
-  const url = `http://127.0.0.1:${PORT}/`, open = () => process.argv.includes('--open') && process.platform === 'win32' && execFileSync('cmd', ['/c', 'start', '', url]);
+  const url = `http://127.0.0.1:${PORT}/`, open = () => process.argv.includes('--open') && process.platform === 'win32' && openChrome(url);
   try { await serveMine(() => readRecords(cfg), PORT); console.log('열기:', url, '(끄려면 이 창을 닫으세요)'); open(); }
   catch (e) { if (e.code !== 'EADDRINUSE') throw e; console.log('이미 켜져 있습니다:', url); open(); }
 }
