@@ -14,18 +14,13 @@ export function guessProgram(sessions, date) {
   const from = M.addDays(date, -28), d = M.dowIndex(date);
   return [...sessions].reverse().find(s => s.date < date && s.date >= from && M.dowIndex(s.date) === d && s.program)?.program || '';
 }
-export function typeFor(sessions, program, date) {
-  const same = program && sessions.filter(s => s.program.toLowerCase() === program.toLowerCase());
-  return same?.length ? M.countBy(same, s => s.type)[0][0] : M.plannedType(date);
-}
-
 export function editSession(rec, today = M.toKey(new Date())) {
   const { sessions, profile } = store.get(), isNew = !rec?.id, date0 = rec?.date || today;
   const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes(), times = timeOptions(sessions);
   const slot = isNew && date0 === today ? times.filter(t => mins(t) <= nowMin + 20).pop() || times[0] : '';
   const f = { program: '', note: '', coach: '', time: slot, ...rec, date: date0 };
   if (isNew && !f.program) f.program = guessProgram(sessions, f.date);
-  let type = rec?.type || typeFor(sessions, f.program, f.date), typeTouched = !isNew;
+  let type = rec?.type || M.plannedType(f.date), typeTouched = !isNew;
 
   const warn = h('div', { 'aria-live': 'polite' }), typeBox = h('div'), chipBox = h('div'), tile = h('span', { class: 'progline__tile' });
   const date = input({ type: 'date', value: f.date, required: true, onchange: () => { autoType(); check(); } });
@@ -40,7 +35,7 @@ export function editSession(rec, today = M.toKey(new Date())) {
   const drawTile = () => tile.replaceChildren(prog(program.value, type));
   const drawType = () => { typeBox.replaceChildren(seg(Object.entries(M.TYPES), type, v => { type = v; typeTouched = true; drawTile(); }, '유형')); drawTile(); };
   const drawChips = () => chipBox.replaceChildren(chips(times.map(t => [t, t]), time.value, v => { time.value = v; drawChips(); check(); }));
-  function autoType() { if (!typeTouched && M.isDate(date.value)) { type = typeFor(sessions, program.value.trim(), date.value); drawType(); } else drawTile(); }
+  function autoType() { if (!typeTouched && M.isDate(date.value)) { type = M.plannedType(date.value); drawType(); } else drawTile(); }
   function check() {
     const g = M.isDate(date.value) && M.gapWarning(sessions, { id: rec?.id, date: date.value, time: time.value }, profile.recoveryHours);
     warn.replaceChildren(...(g ? [notice('warn', icon('clock'), h('span', {}, `${fmtDate(g.session.date)} ${g.session.time} 세션과 ${Math.round(g.gap * 10) / 10}시간 간격입니다. 회복 기준은 ${profile.recoveryHours}시간입니다.`))] : []));

@@ -16,6 +16,18 @@ test('누적 출석은 기준일 뒤 기록만 더한다', () => {
   assert.equal(M.totalCount(d), 3);
   d.profile.baseline = { count: 424, date: '2026-12-29' };
   assert.equal(M.totalCount(d), 425);
+  // 확인한 시각을 알면 같은 날 그 뒤에 시작한 수업도 더한다. 시간을 모르는 기록은 더하지 않는다.
+  d.sessions.push(S('d', '2026-12-29', '12:00'), S('e', '2026-12-29', '20:30'));
+  assert.equal(M.totalCount(d), 425);
+  d.profile.baseline.time = '14:50';
+  assert.equal(M.totalCount(d), 426);
+});
+test('요일별 유형은 해마다 바뀐 편성을 따른다', () => {
+  const week = from => [0, 1, 2, 3, 4, 5, 6].map(i => M.plannedType(M.addDays(from, i))[0]).join('');
+  assert.equal(week('2025-12-29'), 'cscshhs');
+  assert.equal(week('2026-01-05'), 'hscshhs');
+  assert.equal(week('2026-12-28'), 'hscshhs');
+  assert.equal(week('2027-01-04'), 'hshshhs');
 });
 test('회복 창구: 금 19:30 → 토 09:00 경고, 금 06:30 → 토 09:00 통과', () => {
   assert.ok(M.gapWarning([S('a', '2026-12-25', '19:30')], S('b', '2026-12-26', '09:00')));

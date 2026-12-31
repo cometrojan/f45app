@@ -2,8 +2,9 @@
 export const TYPES = { strength: '근력', cardio: '유산소', hybrid: '하이브리드' };
 export const TYPE_KEYS = Object.keys(TYPES);
 export const DOW = ['월', '화', '수', '목', '금', '토', '일'];
-// F45 주간 편성(월·수 유산소, 화·목 근력, 금·토 하이브리드). 일요일은 지점 편성이 달라 근력으로 추정.
-const DOW_TYPE = ['cardio', 'strength', 'cardio', 'strength', 'hybrid', 'hybrid', 'strength'];
+// F45가 공지한 요일별 유형(월~일). 해마다 바뀌므로 시작한 날짜와 함께 둔다. 같은 프로그램도 때에 따라 유형이 달라서 이름이 아니라 날짜로 정한다.
+const C = 'cardio', S = 'strength', H = 'hybrid';
+const DOW_TYPE = [['2027-01-04', [H, S, H, S, H, H, S]], ['2026-01-05', [H, S, C, S, H, H, S]], ['', [C, S, C, S, H, H, S]]];
 const DAY = 86400000;
 const pad = n => String(n).padStart(2, '0');
 
@@ -13,7 +14,7 @@ export const addDays = (s, n) => { const d = toDate(s); d.setDate(d.getDate() + 
 export const dowIndex = s => (toDate(s).getDay() + 6) % 7; // 월=0
 export const weekStart = s => addDays(s, -dowIndex(s));
 export const diffDays = (a, b) => Math.round((toDate(b) - toDate(a)) / DAY);
-export const plannedType = s => DOW_TYPE[dowIndex(s)];
+export const plannedType = s => DOW_TYPE.find(([from]) => s >= from)[1][dowIndex(s)];
 export const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && toKey(toDate(s)) === s;
 export const isTime = s => /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
 
@@ -103,11 +104,13 @@ export function mergeExternal(data, incoming) {
 }
 
 // ── 집계 ──────────────────────────────────────────────
+/** 공식 누적을 확인한 뒤의 기록인지. 확인한 시각까지 알면 같은 날 뒤 수업도 포함한다. */
+export const afterBaseline = (s, b) => s.date > b.date || (s.date === b.date && !!b.time && s.time > b.time);
 /** 누적 출석. 기준값(날짜까지의 공식 누적)이 있으면 그 뒤 기록만 더한다. */
 export function totalCount(data) {
   const b = data.profile.baseline;
   if (!b || !isDate(b.date || '')) return data.sessions.length;
-  return b.count + data.sessions.filter(s => s.date > b.date).length;
+  return b.count + data.sessions.filter(s => afterBaseline(s, b)).length;
 }
 export function byDate(sessions) {
   const m = new Map();

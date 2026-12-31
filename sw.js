@@ -1,5 +1,5 @@
 // 앱 파일만 캐시한다. 온라인이면 항상 새 파일을 먼저 받고, 오프라인이면 캐시를 쓴다. GitHub API는 건드리지 않는다.
-const CACHE = 'flog-v6';
+const CACHE = 'flog-v7';
 const FILES = ['./', 'index.html', 'manifest.json', 'css/tokens.css', 'css/components.css', 'css/app.css', 'assets/icons.svg', 'assets/programs.svg', 'assets/empty.svg', 'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png',
   ...['theme', 'app', 'model', 'store', 'github', 'importer', 'ui', 'charts', 'views/home', 'views/records', 'views/cross', 'views/peak', 'views/peakplan', 'views/moves', 'moves', 'programs', 'views/login', 'qr', 'views/session', 'views/stats', 'views/challenge', 'views/perf', 'views/settings'].map(f => `js/${f}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));

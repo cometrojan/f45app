@@ -1,17 +1,76 @@
-# 개발자 → 그래픽 디자이너 요청 (5차, 반영 완료)
+# 개발자 → 그래픽 디자이너 요청 (6차, 반영 완료)
 
-출석 기록에 프로그램 아이콘을 붙이고, 동작 사전 화면을 새로 만든다.
+프로그램 아이콘을 회원이 이미 알고 있는 상징으로 다시 그린다. 이름의 뜻만으로 그린 5차 그림 가운데 상징을 확인한 64개가 대상이고, 확인하지 못했거나 이미 맞는 것은 그대로 둔다.
 
-## 1. 프로그램 아이콘 (`assets/programs.svg`, 새 파일)
-- symbol id는 `p-<이름>`. 이름 목록은 `js/programs.js`의 `PROGRAMS` 80개와 하나씩 짝이 맞아야 한다.
-- 24×24 / 선 두께 2 / round / currentColor. 22px과 16px에서도 구분되게 단순하게.
-- 프로그램 이름의 뜻을 살린 독자적인 그림으로. F45 공식 로고·워드마크·다른 회사의 상표를 베끼지 말 것. `<text>` 금지.
+## 규칙
+- `assets/programs.svg`의 symbol id `p-<이름>`은 `js/programs.js`의 `PROGRAMS`와 하나씩 짝이 맞아야 한다.
+- 24×24 / 선 두께 2(작은 부분 1.5) / round / currentColor. 22px과 16px에서도 소재를 알아볼 수 있게.
+- **소재만 가져온다.** F45 공식 로고의 도안, 글자꼴, 색, 배치를 옮기지 않는다. `<text>` 금지.
 
-## 2. 분류 아이콘 (`assets/icons.svg`에 추가)
-`i-book`, `i-squat`, `i-push`, `i-pull`, `i-core`, `i-fullbody`, `i-heart`
-
-## 3. 클래스 (`css/components.css` 끝에 추가)
-`.prog[data-type]`, `.prog--sm`, `details.move > summary.move__head(.move__icon + .move__name) + .move__body`, `.move__row`, `.move__tags`
-
-## 4. 하지 말 것
-- 기존 클래스·아이콘 변경이나 삭제, `css/app.css`·HTML·JS 수정, 색 하드코딩
+## 소재
+| 이름 | 소재 |
+|---|---|
+| `p-titans` | 방패 안에 정면을 보는 그리스 투구(T자 눈구멍) |
+| `p-maximus` | 굵은 M 글자를 바벨 봉이 가로로 꿰뚫고, 양 끝에 원판 |
+| `p-pinnacle` | 산봉우리 두 개 뒤로 해가 뜨고 햇살이 부채꼴로 퍼짐 |
+| `p-phoenix` | 두 날개를 위로 펼친 불사조. 머리는 옆을 보고 꼬리는 불꽃 |
+| `p-two-fold` | 비스듬히 겹친 네모 틀 두 개가 접힌 종이처럼 이어짐 |
+| `p-fifty-fifty` | 서로 살짝 돌아간 네모 두 개가 겹침 |
+| `p-fusion` | 마름모 두 개가 고리처럼 서로 맞물림 |
+| `p-zeus` | 번개를 세로로 움켜쥔 주먹 |
+| `p-duo` | 원 안에서 위아래로 마주 보는 두 주먹, 가운데 가로 띠 |
+| `p-hammer` | 원 안에 엇갈린 망치와 도끼 |
+| `p-romans` | 옆을 보는 로마 투구, 머리 위 빗살 깃 장식 |
+| `p-red-diamond` | 아래가 뾰족한 방패 안에 보석 하나 |
+| `p-iceberg` | 방패 안에 북극곰 옆얼굴 |
+| `p-lonestar` | 네모 안에 선인장과 해 |
+| `p-panthers` | 입을 벌리고 포효하는 표범 옆얼굴 |
+| `p-major6` | 숫자 6의 좌우에 바벨 원판 |
+| `p-apollo` | 원을 비스듬히 꿰뚫고 지나가는 화살 |
+| `p-angry-birds` | 독수리 옆얼굴과 굽은 부리, 뒤로 날개 깃 |
+| `p-medusa` | 정면 얼굴에 머리카락 대신 뱀 네 마리 |
+| `p-wyvern` | 원 위에 날개를 펼친 비룡 |
+| `p-liberty` | 자유의 종(가운데 금 간 선), 위에 작은 별 |
+| `p-the-piston` | 엇갈린 피스톤 두 개 |
+| `p-all-star` | 방패 안에 큰 별 |
+| `p-pegasus` | 옆을 보는 말 머리와 뒤로 펼친 날개 |
+| `p-foxtrot` | 위장 무늬(둥근 얼룩 세 개)가 든 펄럭이는 천 조각 |
+| `p-mont-blanc` | 눈 덮인 산을 비탈로 내려오는 스키 타는 사람 |
+| `p-docklands` | 야구 모자를 쓴 펠리컨 옆얼굴, 긴 부리 |
+| `p-athletica` | 플라밍고 머리와 S자 목 |
+| `p-marathon` | 반원 해 앞을 달리는 사람 |
+| `p-22` | 원 안에 숫자 22 |
+| `p-pipeline` | 원 안에 말려 올라가는 큰 파도 |
+| `p-abacus` | 원 안에 가로줄 세 개와 주판알 |
+| `p-quarterbacks` | 방패 안에 럭비공 모양 미식축구공 |
+| `p-mvp` | 굵은 블록 글자 M, 아래에 작은 별 |
+| `p-checkmate` | 체스 말 나이트(말 머리) |
+| `p-triple-threat` | 숫자 3의 양옆으로 펼친 날개 |
+| `p-seoul-rush` | 만화의 폭발 말풍선(뾰족한 별 모양), 안에 번개 |
+| `p-forty-five` | 굵은 숫자 45 |
+| `p-after-glow` | 네온 고리와 바깥으로 짧게 퍼지는 빛살 |
+| `p-enduro` | 반원 해 앞에서 로잉하는 사람 |
+| `p-threshold` | 가운데가 끊어진 쇠사슬 고리 두 개와 파편 선 |
+| `p-the-nines` | 원 안에 숫자 9, 둘레에 작은 별 점 |
+| `p-riddler` | 세로 막대 여러 개로 이루어진 물음표 |
+| `p-drift` | 왼쪽 절반은 점으로 흩어지고 오른쪽 절반은 꽉 찬 원 |
+| `p-noho` | 엇갈린 뼈다귀 두 개 |
+| `p-apex` | 꼭대기가 뾰족한 삼각형 두 겹, 안쪽은 위 화살표처럼 |
+| `p-desert-heat` | 원 안에 탁자 모양 바위산과 해 |
+| `p-miami-nights` | 원 안에 야자수 두 그루와 달 |
+| `p-redline` | 반원 계기판과 오른쪽 위로 치솟은 바늘 |
+| `p-high-rise` | 높이가 다른 세로 막대 다섯 개로 만든 H 모양 건물 |
+| `p-socal` | 원 안에 가로줄이 그어진 지는 해와 야자수 |
+| `p-west-hollywood` | 둥근 네모 안에 야자수와 무지개 사선 |
+| `p-spartan` | 원 안에 정면을 보는 스파르타 투구, 위에 큰 깃 |
+| `p-down-under` | 원 안에 뛰는 캥거루 |
+| `p-double-down` | 마름모꼴 네온 간판, 꼭대기에 반짝이는 별 |
+| `p-hollywood` | 둥근 네모에 꽉 차는 큰 별 |
+| `p-heroes-hollywood` | 방패, 위쪽에 별 세 개 |
+| `p-special-ops-hollywood` | 별 양옆으로 펼친 군용 날개 |
+| `p-track` | 별의 왼쪽으로 속도선 세 개 |
+| `p-renegades` | 앞코에 상어 이빨이 그려진 프로펠러 전투기 |
+| `p-peak500` | 원형 메달 안에 위로 겹친 산 모양 꺾쇠 세 개 |
+| `p-f45-games-day` | 큰 번개 하나와 양옆의 작은 별 |
+| `p-wingman` | 원 안에 나란히 나는 제트기 두 대 |
+| `p-empire` | 뾰족한 햇살이 솟은 여신상 왕관 |

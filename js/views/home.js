@@ -4,7 +4,7 @@ import * as gh from '../github.js';
 import { loginSheet } from './login.js';
 import { h, bar, btn, empty, icon, notice, prog as progTile, section, typeTag, fmtDate } from '../ui.js';
 import { sessionItem } from './records.js';
-import { editSession, guessProgram, typeFor } from './session.js';
+import { editSession, guessProgram } from './session.js';
 import { importSheet } from './settings.js';
 
 export const title = '오늘';
@@ -18,7 +18,7 @@ export function render() {
       btn('로그인 없이 첫 출석 기록', () => editSession(null, today), '', 'plus'), btn('백업·엑셀 가져오기', () => importSheet(), 'btn--ghost', 'upload'))];
   }
   const total = M.totalCount(d), goal = Math.floor(total / 50) * 50 + 50, wk = M.weekSummary(d.sessions, today);
-  const done = d.sessions.filter(s => s.date === today), prog = guessProgram(d.sessions, today), type = done[0]?.type || typeFor(d.sessions, prog, today);
+  const done = d.sessions.filter(s => s.date === today), prog = guessProgram(d.sessions, today), type = done[0]?.type || M.plannedType(today);
   const rec = M.recovery(d.sessions, now, p.recoveryHours), shoe = p.shoes[type], cautions = p.cautions.filter(c => c.when === 'all' || c.when === type);
   const ev = p.goalEvent, dday = ev && M.diffDays(today, ev.date), streak = M.weekStreak(d.sessions, today);
 
@@ -66,7 +66,7 @@ function checks(d, today) {
 /** 공식 누적과 보유 기록의 차이를 숨기지 않고 알린다. */
 export function gapNotice(d, today) {
   const b = d.profile.baseline; if (!b) return null;
-  const have = d.sessions.filter(s => s.date <= b.date), miss = b.count - have.length;
+  const have = d.sessions.filter(s => !M.afterBaseline(s, b)), miss = b.count - have.length;
   if (miss <= 0) return null;
   const last = have[have.length - 1]?.date;
   return notice('', icon('download'), h('div', { class: 'stack' }, h('span', {}, `누적 ${b.count}회 중 ${miss}회는 상세 기록이 없습니다.${last && M.diffDays(last, today) > 7 ? ` ${fmtDate(last, true)} 이후가 비어 있습니다.` : ''}`), h('div', {}, btn('기록 채우기', () => importSheet(), '', 'upload'))));

@@ -21,7 +21,7 @@ export function render(_, redraw) {
   const goals = [['weight', '체중 (kg)'], ['muscle', '골격근량 (kg)'], ['fatPct', '체지방률 (%)'], ['score', '인바디 점수']].map(([k, l]) => [k, l, numInput(p.goals[k])]);
   const saveProfile = () => {
     if ((f.bc.value && !M.isDate(f.bd.value)) || !(num(f.cap) >= 1) || !(num(f.hrs) >= 1)) { toast('누적 기준일, 주간 목표, 회복 시간을 확인해 주세요'); return; }
-    store.setProfile({ name: f.name.value.trim(), studio: f.studio.value.trim(), baseline: f.bc.value ? { count: Math.round(num(f.bc)), date: f.bd.value } : null, weeklyCap: num(f.cap), recoveryHours: num(f.hrs), goalEvent: f.en.value.trim() && M.isDate(f.ed.value) ? { ...p.goalEvent, name: f.en.value.trim(), date: f.ed.value } : null,
+    store.setProfile({ name: f.name.value.trim(), studio: f.studio.value.trim(), baseline: f.bc.value ? (p.baseline?.count === Math.round(num(f.bc)) && p.baseline.date === f.bd.value ? p.baseline : { count: Math.round(num(f.bc)), date: f.bd.value }) : null, weeklyCap: num(f.cap), recoveryHours: num(f.hrs), goalEvent: f.en.value.trim() && M.isDate(f.ed.value) ? { ...p.goalEvent, name: f.en.value.trim(), date: f.ed.value } : null,
       shoes: Object.fromEntries(shoes.map(([k, e]) => [k, e.value.trim()])), cautions: caut.flatMap(([when, a]) => a.value.split('\n').map(t => t.trim()).filter(Boolean).map(text => ({ when, text }))), goals: Object.fromEntries(goals.map(([k, , e]) => [k, num(e)])),
       routines: readRoutines(), runTarget: Object.fromEntries(run.map(([k, , e]) => [k, num(e)])), bodyWeight: num(bw), partner: partner.value.trim() });
     toast('저장했습니다');
